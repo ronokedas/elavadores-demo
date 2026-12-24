@@ -1,0 +1,35 @@
+{% extends 'ops/base.html' %}
+{% block title %}Preventivas{% endblock %}
+{% block operation %}
+<header class="page-head"><div><h1>Preventivas</h1><p class="muted">{% if user.role == 'tech' %}Suas visitas e as que você pode assumir.{% else %}Agenda de manutenção dos contratos ativos.{% endif %}</p></div>
+  {% if user.role != 'tech' %}<form method="post">{% csrf_token %}<button class="btn primary"><i data-lucide="calendar-days"></i>Gerar preventivas do mês</button></form>{% endif %}
+</header>
+{% if user.role == 'tech' %}
+  <details class="card ops-filter-toggle"><summary>Filtrar agenda{% if request.GET.status == 'scheduled' %} · Agendadas{% elif request.GET.status == 'late' %} · Atrasadas{% elif request.GET.status == 'route' %} · Em rota{% endif %}</summary>{% include 'ops/filters.html' %}</details>
+{% else %}{% include 'ops/filters.html' %}{% endif %}
+<div class="ops-list">
+{% for p in rows %}
+  <article class="card ops-row {% if p.status == 'late' %}urgent{% endif %}">
+    <time datetime="{{ p.scheduled|date:'Y-m-d' }}">{{ p.scheduled|date:"d" }}<small>{{ p.scheduled|date:"M Y" }}</small></time>
+    <div class="ops-site"><span class="badge {% if p.status == 'late' %}danger{% elif p.status == 'done' %}success{% endif %}">{{ p.get_status_display }}</span><h2>{{ p.lift.building }}</h2>{{ p.lift.code }} · {{ p.technician|default:"Sem responsável" }}</div>
+    <div class="actions">
+      {% if p.status != 'done' and p.status != 'canceled' %}
+        {% if user.role != 'tech' %}
+          <details><summary class="btn">Atribuir técnico</summary>
+            <form class="ops-inline" method="post" action="{% url 'preventive_action' p.pk %}">{% csrf_token %}
+              {% include 'ops/technician.html' with current=p.technician_id %}<button name="action" value="assign" class="btn secondary">Salvar</button>
+            </form>
+          </details>
+        {% endif %}
+        {% if not p.linked or user.role == 'tech' %}
+          <form method="post" action="{% url 'preventive_action' p.pk %}">{% csrf_token %}
+            <button class="btn primary" name="action" value="open">{% if user.role == 'tech' %}{% if not p.technician_id %}Assumir visita{% elif p.linked %}Abrir visita{% else %}Iniciar visita{% endif %}{% else %}Abrir OS{% endif %}</button>
+          </form>
+        {% endif %}
+      {% endif %}
+      {% if p.linked %}<a class="btn" href="{% url 'order_detail' p.linked %}">Ver ordem</a>{% endif %}
+    </div>
+  </article>
+{% empty %}<div class="card empty">Nenhuma preventiva neste período com os filtros selecionados.</div>{% endfor %}
+</div>
+{% endblock %}

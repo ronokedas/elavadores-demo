@@ -1,0 +1,88 @@
+{% extends 'ops/base.html' %}
+{% load static %}
+{% block title %}Visita · OS {{ order }}{% endblock %}
+{% block operation %}
+<div class="ops-narrow">
+  <header class="page-head"><div>
+    <a class="ops-back" href="{% url 'order_detail' order.pk %}"><i data-lucide="arrow-left"></i>OS {{ order }} · {{ order.get_kind_display }}</a>
+    <h1>{% if mode == "correct" %}Corrigir ordem{% elif mode == "sign" %}Coletar assinatura{% else %}Registrar visita{% endif %}</h1>
+  </div></header>
+  <form method="post" enctype="multipart/form-data" id="visit" data-key="{{ company.pk }}-{{ user.pk }}-{{ order.pk }}-{{ mode }}-{{ revision }}" data-required="{{ company.signature_required|yesno:'1,0' }}" data-photo="{{ has_photo|yesno:'1,0' }}">
+    {% csrf_token %}
+    <input type="hidden" name="mode" value="{{ mode }}">
+    <input type="hidden" name="revision" value="{{ revision }}">
+    <section class="ops-equipment card">
+      <span class="badge">{{ order.lift.code }}</span>
+      <h2>{{ order.building }}</h2>
+      <p class="muted">{{ order.building.address }}</p>
+      {% if order.lift.serial %}<p>Série {{ order.lift.serial }}</p>{% endif %}
+      <p>{{ order.description }}</p>
+      {% if mode == "visit" %}
+      <label class="ops-check"><input type="checkbox" name="confirmed" value="1" required>Confirmei o equipamento no local</label>
+      {% elif mode == "correct" %}
+      <label>Motivo da correção<textarea name="reason" maxlength="220" required rows="2"></textarea></label>
+      <p class="muted">A versão original ficará no histórico. A correção preserva o recebimento já registrado.</p>
+      {% else %}
+      <p>{{ order.get_situation_display }} · {{ order.checklist|length }} itens verificados</p>
+      {% if order.next_action %}<p>{{ order.next_action }}</p>{% endif %}
+      <p class="muted">Visita registrada. Falta apenas o recebimento.</p>
+      {% endif %}
+    </section>
+    <div id="visit-network" role="status" hidden></div>
+    {% if mode != "sign" %}
+    <section class="card ops-checklist">
+      <div class="ops-progress"><strong>Checklist</strong><output id="completed"></output><progress max="{{ order.checklist|length }}" value="0"></progress></div>
+      {% if is_demo and mode == 'visit' %}
+      <div class="sample-check">
+        <button type="button" class="btn secondary" id="sample">Simular uma falha no checklist</button>
+        <small role="status">Preenche apenas itens em branco com dados de exemplo. Confira antes de concluir.</small>
+      </div>
+      {% endif %}
+      {% for item in order.checklist %}
+      <fieldset class="ops-item">
+        <legend><span>{{ forloop.counter|stringformat:"02d" }}</span> {{ item.item }}</legend>
+        <div class="ops-options">
+          <label><input type="radio" name="result_{{ forloop.counter0 }}" value="ok" required {% if item.result == "ok" %}checked{% endif %}><span>Conforme</span></label>
+          <label><input type="radio" name="result_{{ forloop.counter0 }}" value="fail" {% if item.result == "fail" %}checked{% endif %}><span>Não conforme</span></label>
+          <label><input type="radio" name="result_{{ forloop.counter0 }}" value="na" {% if item.result == "na" %}checked{% endif %}><span>Não se aplica</span></label>
+        </div>
+        <label class="ops-failure" {% if item.result != "fail" %}hidden{% endif %}>Descreva a falha<textarea name="notes_{{ forloop.counter0 }}" rows="2" maxlength="500">{{ item.notes }}</textarea></label>
+      </fieldset>
+      {% endfor %}
+    </section>
+    <section class="card ops-form">
+      <h2>Resultado da visita</h2>
+      <label>Fotos (opcional)<input type="file" name="photo" multiple accept="image/jpeg,image/png,image/webp" aria-describedby="photo-help"></label>
+      <small id="photo-help" class="muted">Até 3 imagens de 8 MB cada, em JPEG, PNG ou WebP.</small>
+      <label class="ops-check" id="without-photo" hidden><input type="checkbox" name="without_photo" value="1">Confirmo o registro da pendência sem foto</label>
+      <label>Observações<textarea name="notes" rows="3" maxlength="2000">{{ order.notes }}</textarea></label>
+      <label>Situação final<select name="situation" required><option value="">Selecione a situação</option>
+        {% for code,label in situations %}<option value="{{ code }}" {% if mode == "correct" and order.situation == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></label>
+      <label>Próxima ação<textarea name="next_action" rows="2" maxlength="500" placeholder="Ex. Retornar para ajuste da porta">{{ order.next_action }}</textarea></label>
+    </section>
+    {% endif %}
+    {% if mode != "correct" %}
+    <section class="card ops-form">
+      <h2>Recebimento</h2>
+      {% if mode != "sign" %}
+        <label class="ops-check"><input type="checkbox" name="present" value="1">Há responsável para assinar</label>
+        <label id="absence">Motivo da ausência de assinatura<input name="absence" value="Sem responsável no local" maxlength="300"></label>
+        {% if company.signature_required %}<p class="muted" id="signature-hint">A assinatura é obrigatória. Sem ela, a visita será salva e a ordem ficará aberta até o recebimento.</p>{% endif %}
+      {% endif %}
+      <div id="signature-panel" {% if mode != "sign" %}hidden{% endif %}>
+        <label>Nome de quem recebeu<input name="receiver" maxlength="120" autocomplete="off"></label>
+        <p>Assine abaixo para confirmar o recebimento da visita. A assinatura não aprova orçamentos.</p>
+        <canvas width="900" height="360" aria-label="Área para assinar com o dedo ou mouse"></canvas>
+        <input type="hidden" name="signature">
+        <button type="button" class="btn" id="clear-signature">Limpar assinatura</button>
+      </div>
+    </section>
+    {% endif %}
+    <div id="visit-error" role="alert" tabindex="-1" hidden></div>
+    <button id="submit-visit" type="submit" class="btn primary">{% if mode == "correct" %}Salvar correção{% else %}Concluir visita{% endif %}</button>
+    <noscript>Ative o JavaScript para registrar a assinatura e preservar o preenchimento se a conexão cair.</noscript>
+  </form>
+</div>
+{% endblock %}
+{% block js %}<script defer src="{% static 'visit.js' %}"></script>{% endblock %}

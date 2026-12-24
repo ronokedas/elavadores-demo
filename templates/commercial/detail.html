@@ -1,0 +1,63 @@
+{% extends 'commercial/layout.html' %}
+{% block title %}Proposta {{ quote }}{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div><a href="{% url 'quotes' %}">Propostas</a><h1>Proposta {{ quote }}</h1>{{ quote.lift }}</div>
+  <a class="btn primary" href="{{ pdf_url }}" target="_blank" rel="noopener"><i data-lucide="file-text"></i>Abrir PDF</a>
+</div>
+<div class="com-detail">
+  <div>
+    <section class="card">
+      <div class="com-head"><h2>Composição do valor</h2>{% include 'commercial/status.html' %}</div>
+      {% if quote.issue_id %}<p><a href="{% url 'order_detail' quote.issue.order_id %}">OS {{ quote.issue.order }}</a> · {{ quote.issue.description }}</p>{% endif %}
+      {% for row in rows %}<div class="com-line">
+        <div><b>{{ row.description }}</b><br><span class="muted">{{ row.quantity }} × {{ row.price }}</span></div><strong>{{ row.subtotal }}</strong>
+      </div>{% endfor %}
+      <div class="com-line"><span>Peças e itens</span><b>{{ parts }}</b></div>
+      <div class="com-line"><span>Mão de obra</span><b>{{ labor }}</b></div>
+      <div class="com-total">Total <strong>{{ total }}</strong></div>
+      <dl>
+        <dt>Validade</dt><dd>{{ quote.valid_until|date:"d/m/Y" }}</dd>
+        <dt>Prazo de execução</dt><dd>{{ quote.deadline }}</dd>
+        <dt>Condições comerciais</dt><dd>{{ quote.terms|linebreaksbr }}</dd>
+      </dl>
+    </section>
+    {% include 'commercial/share.html' %}
+  </div>
+  <section class="card">
+    <h2>Acompanhamento</h2>
+    <dl>
+      <dt>Criação</dt><dd>{{ quote.created_at|date:"d/m/Y H:i" }}</dd>
+      {% if quote.sent_at %}<dt>Envio</dt><dd>{{ quote.sent_at|date:"d/m/Y H:i" }}</dd>{% endif %}
+      {% if quote.decided_at %}<dt>{{ quote.get_status_display }} em</dt><dd>{{ quote.decided_at|date:"d/m/Y H:i" }}</dd><dt>Motivo</dt><dd>{{ quote.reason }}</dd>{% endif %}
+    </dl>
+    {% if quote.execution_order_id %}
+      <a class="btn secondary" href="{% url 'order_detail' quote.execution_order_id %}">OS de execução {{ quote.execution_order }}</a>
+    {% elif quote.status == 'approved' %}
+      <form method="post">{% csrf_token %}
+        <div class="field"><label for="tech">Técnico responsável</label>
+          <select id="tech" name="technician"><option value="">Atribuir depois</option>{% for tech in technicians %}<option value="{{ tech.pk }}">{{ tech }}</option>{% endfor %}</select>
+        </div>
+        <button class="btn primary" name="action" value="execute">Gerar OS de execução</button>
+      </form>
+    {% elif quote.status == 'refused' %}<p class="muted">Decisão encerrada.</p>
+    {% elif quote.valid_until < today or quote.status == 'expired' %}<p class="muted">Validade encerrada.</p>
+    {% elif quote.status == 'draft' %}
+      <form method="post">{% csrf_token %}
+        <p>Depois de encaminhar o PDF ao condomínio, registre o envio aqui.</p>
+        <button class="btn primary" name="action" value="send">Registrar envio</button>
+      </form>
+    {% elif quote.status == 'sent' %}
+      <form method="post">{% csrf_token %}
+        <div class="field"><label for="reason">Motivo da decisão</label>
+          <textarea id="reason" name="reason" required maxlength="1000" rows="3"></textarea>
+        </div>
+        <div class="actions">
+          <button name="action" value="approve" class="btn primary">Aprovar</button>
+          <button name="action" value="refuse" class="btn danger">Recusar</button>
+        </div>
+      </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

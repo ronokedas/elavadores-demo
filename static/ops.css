@@ -1,0 +1,52 @@
+.ops-form{display:grid;gap:1rem;margin-bottom:1rem}.ops-form canvas{width:100%;max-width:480px;display:block;background:#f7faf9;border:1px solid #bbc9cb;border-radius:10px;touch-action:none;margin:.6rem 0}.ops-check{display:flex;align-items:center;gap:.6rem}.ops-check input{width:auto}.ops-visit{max-width:900px;margin:auto}.ops-form [hidden]{display:none}.ops-form fieldset{border:1px solid #dbe2e7;border-radius:10px;padding:1rem;min-width:0}.ops-form fieldset label{display:inline-flex;align-items:center;gap:.35rem;margin-right:.8rem}.ops-form fieldset label input[type=radio]{width:auto}#submit-visit{min-height:48px}.ops-form label{margin-bottom:.4rem}
+.ops,.ops-list,.ops-narrow,#visit,.ops-detail {display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr)}
+.ops-narrow {width:min(850px,100%);margin:auto}
+.ops-form {margin:0;gap:.85rem}
+.ops-row,.ops-inline,.ops-result,.ops-filters {display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.ops-row time {text-align:center;line-height:1.2;font-size:1.6rem;letter-spacing:-.05em;font-weight:690;padding:.5rem .75rem;border-radius:.8rem;background:var(--tint);color:var(--accent)}
+.ops-row time small {display:block;font-size:.78rem;letter-spacing:0;font-weight:540}
+.ops-site {flex:1 1 220px;color:var(--muted)}
+.ops-site h2,.ops-equipment h2,.ops-detail h2 {font-size:1.23rem;color:var(--ink);margin:.25rem 0!important}
+.ops-detail h3 {margin:1rem 0 .3rem!important;font-size:1rem}
+.ops-filters,.ops-inline {align-items:end;gap:.65rem}
+.ops-filter-toggle {padding:12px 16px}
+.ops-filter-toggle summary {font-weight:630;color:var(--accent)}
+.ops-filter-toggle .ops-filters {border:none;padding:1rem 0 0}
+.ops-filters label,.ops-inline label {flex:1 1 150px;min-width:0}
+.ops label:not(.ops-check,.ops-options label) {display:grid;gap:.35rem}
+.ops-detail {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.ops-data {display:grid;grid-template-columns:auto 1fr;gap:.5rem;margin:1rem 0}
+.ops-data dt {color:var(--muted)}
+.ops-data dd {font-weight:580;margin:0}
+.ops-result {gap:.4rem;border-bottom:1px solid var(--line);padding:.65rem 0;justify-content:space-between}
+.ops-result p {width:100%;color:var(--muted)}
+.ops-photos {display:flex;gap:.5rem}
+.ops-photos img {max-height:9rem;object-fit:contain}
+.ops-check {min-height:44px;padding:8px 12px;background:var(--tint);border-radius:10px;cursor:pointer;margin-top:.75rem}
+.ops-progress {position:sticky;top:0;z-index:2;background:white;display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;padding:.8rem 0;font-size:1.1rem}
+.ops-progress output {color:var(--accent);font-size:.92rem;font-weight:650}
+.ops-progress progress {grid-column:1/-1;width:100%;height:10px;accent-color:var(--primary)}
+.ops-checklist {padding-top:4px}
+.sample-check {display:grid;gap:.5rem;padding:.5rem 0}
+.sample-check small {color:var(--muted)}
+.ops-item {border:0;border-top:1px solid var(--line);border-radius:0;margin-top:1.1rem;padding:.7rem 0 .25rem}
+.ops-item legend {font-size:1rem;font-weight:660;padding:0 12px 0 0}
+.ops-item legend span {color:var(--accent);margin-right:4px}
+.ops-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
+.ops-options label {border-radius:10px;min-height:48px;cursor:pointer;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;padding:.45rem;gap:.3rem;color:#354d62}
+.ops-options label:has(input:checked) {background:#d8f4ed;border-color:#0d8276;color:#00564b}
+.ops-options label:has([value=fail]:checked) {background:#ffeded;border-color:#a22222;color:#902323}
+.ops-options [value=fail] {accent-color:#ac1f1f}
+.ops-failure {margin:.85rem 0 .2rem}
+.ops-failure textarea {min-height:4.8rem}
+.ops-form h2 {margin:0!important}
+#visit-error:not(:empty),#visit-network {padding:.85rem;border-radius:10px;background:#ffebdb;color:#8b3500}
+@media(max-width:780px){
+ .ops-detail {grid-template-columns:minmax(0,1fr)}
+ .ops-options label {font-size:.81rem;flex-direction:column;padding:.42rem .1rem;min-height:70px}
+ .ops-row {gap:.75rem}
+ .ops-row .actions,.ops-row .actions>*,.ops-row .btn {width:100%}
+ .ops-site {flex-basis:150px}
+ .ops-filters label {flex-basis:100%}
+ .ops-progress {font-size:1rem}
+}

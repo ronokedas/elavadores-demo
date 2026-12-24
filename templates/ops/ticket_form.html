@@ -1,0 +1,15 @@
+{% extends 'ops/base.html' %}
+{% load static %}
+{% block title %}Novo chamado{% endblock %}
+{% block operation %}
+<div class="ops-narrow">
+<header class="page-head"><h1>Novo chamado</h1></header>
+<form method="post" class="card ops-form" id="ticket-form">{% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+  <div class="actions"><button class="btn primary">Abrir chamado</button><a class="btn" href="{% url 'ticket_list' %}">Cancelar</a></div>
+</form>
+{{ mapping|json_script:"lift-map" }}
+</div>
+{% endblock %}
+{% block js %}<script defer src="{% static 'visit.js' %}"></script>{% endblock %}

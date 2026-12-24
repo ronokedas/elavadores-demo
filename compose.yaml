@@ -1,0 +1,57 @@
+name: elevadores
+x-app: &app
+  image: elevadores-app:local
+  env_file: .env
+  environment:
+    POSTGRES_HOST: db
+  volumes:
+    - documentos:/media
+    - copias:/backups
+  restart: unless-stopped
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - banco:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 4s
+      timeout: 3s
+      retries: 20
+  app:
+    <<: *app
+    build: .
+    depends_on:
+      db: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:${APP_PORT:-8190}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/saude/')"]
+      start_period: 60s
+      interval: 10s
+      timeout: 5s
+      retries: 8
+  rotina:
+    <<: *app
+    depends_on:
+      app: {condition: service_healthy}
+    command: python manage.py rotina
+  sala:
+    <<: *app
+    depends_on:
+      app: {condition: service_healthy}
+    environment:
+      POSTGRES_HOST: db
+      LAN_ONLY: '1'
+    ports:
+      - "${LAN_IP:-127.0.0.1}:${LAN_PORT:-8191}:8001"
+    command: gunicorn elevadores.wsgi:application --bind 0.0.0.0:8001 --workers 2 --threads 4
+volumes:
+  banco:
+  documentos:
+  copias:

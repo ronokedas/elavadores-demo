@@ -1,0 +1,4 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block css %}<link rel="stylesheet" href="{% static 'ops.css' %}">{% endblock %}
+{% block content %}<div class="ops">{% block operation %}{% endblock %}</div>{% endblock %}

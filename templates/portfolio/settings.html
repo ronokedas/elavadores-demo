@@ -1,0 +1,10 @@
+{% extends 'portfolio/base.html' %}
+{% block title %}Configurações{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Configurações</h1><div class="actions"><a class="btn" href="{% url 'import_csv' %}">Importar CSV</a><a class="btn" href="{% url 'export_csv' %}">Exportar dados</a></div></div>
+<div class="grid">
+<section class="card"><h2>Identidade da empresa</h2><form method="post" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="section" value="brand">{{ brand.as_p }}<button class="btn primary">Salvar marca</button></form></section>
+<section class="card"><h2>Fluxo de atendimento</h2><form method="post">{% csrf_token %}<input type="hidden" name="section" value="workflow">{{ workflow.as_p }}<button class="btn primary">Salvar regras</button></form></section>
+</div>
+<section class="card"><div class="actions"><h2>Equipe</h2><a class="btn" href="{% url 'team_new' %}">Novo usuário</a></div><ul>{% for member in team %}<li><a href="{% url 'team_user' member.pk %}">{{ member }} · {{ member.get_role_display }}</a></li>{% empty %}<li>Nenhum membro cadastrado.</li>{% endfor %}</ul></section>
+{% endblock %}

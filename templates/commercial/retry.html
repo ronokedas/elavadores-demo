@@ -1,0 +1,8 @@
+{% extends 'commercial/layout.html' %}
+{% block title %}Emissão pendente{% endblock %}
+{% block body %}
+<section class="card"><h1>Emissão pendente</h1>
+  <p>Os dados {% if kind == 'report' %}da OS{% else %}da proposta{% endif %} {{ obj }} estão salvos. Tente gerar o PDF novamente.</p>
+  <form method="post">{% csrf_token %}<button class="btn primary">Gerar PDF</button></form>
+</section>
+{% endblock %}

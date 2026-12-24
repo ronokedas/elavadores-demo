@@ -1,0 +1,4 @@
+<div class="com-row">
+  {% for field in row %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+  <button class="btn secondary" aria-label="Remover item" type="button" data-remove>×</button>
+</div>

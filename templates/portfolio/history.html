@@ -1,0 +1,53 @@
+<div class="grid" id="historico">
+  <section class="card">
+    <h2>Histórico de ordens</h2>
+    {% for row in orders %}
+      <div class="pf-row">
+        <div>
+          <a href="{% url 'order_detail' row.pk %}">OS {{ row }} · {{ row.get_kind_display }}</a>
+          <small>{{ row.lift.code }} · {{ row.technician|default:"Sem técnico" }}</small>
+        </div>
+        <div>{{ row.get_status_display }}<small>{{ row.finished_at|default:row.created_at|date:"d/m/Y H:i" }}</small></div>
+      </div>
+    {% empty %}<p class="muted">Nenhuma ordem de serviço.</p>{% endfor %}
+  </section>
+  <section class="card">
+    <h2>Pendências em andamento</h2>
+    {% for row in issues %}
+      <div class="pf-row">
+        <div><a href="{% url 'order_detail' row.order_id %}">OS {{ row.order }} · {{ row.lift.code }}</a>
+          <p>{{ row.description }}</p><small>{{ row.get_status_display }} · {{ row.severity }}</small>
+        </div>
+        {% if row.status == "open" %}<a class="btn" href="{% url 'quote_new' %}?issue={{ row.pk }}">Orçar</a>{% endif %}
+      </div>
+    {% empty %}<p class="muted">Sem pendências.</p>{% endfor %}
+  </section>
+  <section class="card">
+    <h2>Propostas</h2>
+    {% for row in quotes %}
+      <div class="pf-row">
+        <div><a href="{% url 'quote' row.pk %}">Proposta {{ row }} · {{ row.lift.code }}</a><small>{{ row.created_at|date:"d/m/Y" }} · {{ row.get_status_display }}</small></div>
+        <strong>R$ {{ row.total|floatformat:"2g" }}</strong>
+      </div>
+    {% empty %}<p class="muted">Nenhuma proposta.</p>{% endfor %}
+  </section>
+  <section class="card">
+    <h2>Documentos</h2>
+    {% for row in documents %}
+      <div class="pf-row">
+        <div><a href="{% url 'document_pdf' row.pk %}">{{ row.get_kind_display }} {{ row }} · PDF</a>
+        {% if not row.active %}<small>Versão anterior</small>{% endif %}</div>
+        <span class="muted">{{ row.created_at|date:"d/m/Y H:i" }}</span>
+      </div>
+    {% empty %}<p class="muted">Nenhum PDF emitido.</p>{% endfor %}
+  </section>
+  <section class="card">
+    <h2>Chamados</h2>
+    {% for row in tickets %}
+      <div class="pf-row">
+        <div>{{ row.description }}<small>{{ row.created_at|date:"d/m/Y H:i" }} · {{ row.get_priority_display }}</small></div>
+        <span class="badge{% if row.priority == 'emergency' and row.status == 'open' %} danger{% endif %}">{{ row.get_status_display }}</span>
+      </div>
+    {% empty %}<p class="muted">Nenhum chamado.</p>{% endfor %}
+  </section>
+</div>

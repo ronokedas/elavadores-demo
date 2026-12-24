@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Apresentação{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Apresentação</h1><a class="btn" href="{% url 'settings' %}">Personalizar marca</a></div>
+<section class="card">
+{% if room %}<h2>Apresentação ativa</h2>
+<p>Abra o link no celular conectado à mesma rede. A sala expira às {{ room.expires|time:'H:i' }}.</p>
+<img width="210" alt="QR Code para abrir esta sala no celular" src="{{ invite_qr }}">
+<label>Link para visitantes<input readonly value="{{ link }}" onclick="this.select()"></label>
+<a class="btn" href="{{ link }}" target="_blank" rel="noopener">Abrir como visitante</a>
+{% endif %}
+<form method="post" class="actions">{% csrf_token %}
+<button name="action" value="start" class="btn primary">{% if room %}Gerar novo link{% else %}Iniciar apresentação{% endif %}</button>
+{% if room %}<button name="action" value="end" class="btn">Encerrar acesso</button>{% endif %}
+</form>
+</section>
+<section class="card"><h2>Dados fictícios</h2>
+<form method="post">{% csrf_token %}
+<label><input type="checkbox" name="confirm" value="yes" required> Confirmo a alteração dos dados fictícios desta empresa</label>
+<div class="actions"><button class="btn" name="action" value="reset">Restaurar cenário</button><button class="btn danger" name="action" value="clear">Limpar cenário</button></div>
+</form></section>
+{% endblock %}

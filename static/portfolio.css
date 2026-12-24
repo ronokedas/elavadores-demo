@@ -1,0 +1,1 @@
+.portfolio-detail section{margin-bottom:1rem}.portfolio-detail dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:1rem}.portfolio-detail dd{margin:0}.grid:has(#id_logo){align-items:start}.grid:has(#id_logo) section{min-width:0}

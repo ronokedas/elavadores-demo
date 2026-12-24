@@ -1,0 +1,43 @@
+{% extends 'commercial/layout.html' %}
+{% block title %}Propostas{% endblock %}
+{% block body %}
+<div class="page-head"><div><h1>Propostas de reparo</h1><p class="muted">Pendências de visita, orçamentos e decisões do condomínio.</p></div>
+  <a class="btn primary" href="{% url 'quote_new' %}"><i data-lucide="plus"></i>Nova proposta</a></div>
+{% if issues and not status %}
+<section class="card">
+  <h2>Pendências para orçar <span class="badge warning">{{ issues|length }}</span></h2>
+  {% for issue in issues %}
+  <div class="com-line">
+    <div><b>{{ issue.lift }}</b>
+      <p>{{ issue.item }} · {{ issue.description }}</p>
+      <small class="muted">{{ issue.created_at|date:"d/m/Y" }} · Gravidade {{ issue.severity|lower }} · <a href="{% url 'order_detail' issue.order_id %}">OS {{ issue.order }}</a></small>
+    </div>
+    <a class="btn secondary" href="{% url 'quote_new' %}?issue={{ issue.pk }}">Criar proposta</a>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+<section class="card">
+  <div class="com-head"><h2>Propostas</h2>
+    <form class="actions"><select name="status" aria-label="Situação da proposta">
+      <option value="">Todas as situações</option>
+      {% for key,label in statuses %}<option value="{{ key }}" {% if status == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select><button class="btn secondary">Filtrar</button>{% if status %}<a href="{% url 'quotes' %}">Limpar</a>{% endif %}</form>
+  </div>
+  {% if proposals %}
+  <div class="table-wrap stack"><table>
+    <thead><tr><th>Proposta</th><th>Condomínio</th><th>Validade</th><th>Valor total</th><th>Situação</th><th>Arquivo</th></tr></thead>
+    <tbody>{% for quote in proposals %}
+      <tr>
+        <td data-label="Proposta"><a href="{% url 'quote' quote.pk %}">{{ quote }}</a></td>
+        <td data-label="Condomínio"><a href="{% url 'quote' quote.pk %}">{{ quote.building }}</a><br><small class="muted">{{ quote.lift.code }}</small></td>
+        <td data-label="Validade">{{ quote.valid_until|date:"d/m/Y" }}</td>
+        <td data-label="Valor total">R$ {{ quote.total|floatformat:"2g" }}</td>
+        <td data-label="Situação">{% include 'commercial/status.html' %}</td>
+        <td data-label="Arquivo"><a href="{% url 'quote_pdf' quote.pk %}" target="_blank" rel="noopener">Ver PDF</a></td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="empty">Nenhuma proposta encontrada.</p>{% endif %}
+</section>
+{% endblock %}

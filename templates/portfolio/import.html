@@ -1,0 +1,8 @@
+{% extends 'portfolio/base.html' %}
+{% block title %}Importar carteira{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Importar carteira</h1><a class="btn" href="?modelo=1">Baixar modelo CSV</a></div>
+<section class="card"><form method="post" enctype="multipart/form-data">{% csrf_token %}<label>Arquivo CSV<input type="file" name="file" accept=".csv,text/csv" required></label><button class="btn primary">Importar</button></form>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% if has_result %}<p role="status">{{ imported }} linhas aceitas · {{ buildings }} condomínios · {{ lifts }} elevadores.</p>{% for number, reason in errors %}<p>Linha {{ number }} — {{ reason }}</p>{% endfor %}{% endif %}</section>
+{% endblock %}

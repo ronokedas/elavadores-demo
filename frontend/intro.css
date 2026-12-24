@@ -1,0 +1,79 @@
+.intro { min-height:100vh; background:#f3f6f7; font-size:16px }
+.intro-nav,.intro-main { width:min(1170px,92%); margin:auto }
+.intro-nav,.intro-nav strong,.intro-nav nav,.intro-nav a,.role-heading,.intro footer,.intro-hero form,.persona-list span,.persona-list em,.change-role,.tour { display:flex; align-items:center; gap:.55rem }
+.intro-nav,.role-heading,.intro footer,.tour { justify-content:space-between }
+.intro-nav { padding:20px 0 }
+.intro-nav strong { font-size:1.15rem; letter-spacing:-.05em }
+.intro-nav strong svg,.persona-list span svg { background:#dff3ef; color:#006f66; border-radius:11px; width:39px; height:39px; padding:9px }
+.intro-nav strong svg { background:#072635; color:#6be5ce }
+.intro-nav nav { gap:24px; font-weight:650; font-size:.93rem }
+.intro-nav nav a { padding:8px 0 }
+.intro-hero { color:white; border-radius:25px; overflow:hidden; background:linear-gradient(100deg,#071b2a 5%,#092639 52%,#0b2d3a12 78%), url('/static/3d/vista.webp') right 46% / 49% auto no-repeat,#0c2531; box-shadow:0 10px 25px #0e233113 }
+.intro-hero>div { padding:clamp(28px,3.2vw,48px) 4.5%; width:64% }
+.intro-hero strong { font-size:.72rem; letter-spacing:.125em; color:#98e9d8 }
+.intro-hero h1 { font-size:clamp(40px,4.65vw,65px); line-height:1.035; margin:16px 0; letter-spacing:-.055em }
+.intro-hero em { color:#74e3ca; font-style:normal }
+.intro-hero p { font-size:1.04rem; color:#d9e7ef; max-width:530px }
+.intro-hero form { margin-top:24px; gap:16px; flex-wrap:wrap }
+.intro-hero form span { color:#c2d7df; font-size:.84rem }
+.intro-hero .btn.primary { background:#76ebd4; color:#062530; padding:.86rem 1.22rem; font-weight:730 }
+.intro-hero .btn.primary:hover { background:#bcfff0 }
+.role-heading { margin:30px 0 15px; flex-wrap:wrap }
+.role-heading h2 { font-size:1.45rem }
+.role-heading span,.intro footer { color:var(--muted); font-size:.86rem }
+.persona-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:17px }
+.persona-list button { display:flex; flex-direction:column; align-items:flex-start; text-align:left; padding:clamp(20px,1.9vw,30px); background:white; border:1px solid #d6e1e4; border-radius:19px; transition:transform .2s,box-shadow .2s,border .2s }
+.persona-list button:hover { border-color:#137c73; transform:translateY(-3px); box-shadow:0 12px 26px #11304b12 }
+.persona-list span { font-size:.69rem; font-weight:750; letter-spacing:.1em; color:#426074; gap:12px }
+.persona-list button:nth-of-type(2) svg:first-child { background:#e8f0ff; color:#305fa2 }
+.persona-list button:nth-of-type(3) svg:first-child { background:#f3edff; color:#6a49a0 }
+.persona-list b { font-size:1.56rem; letter-spacing:-.04em; margin:12px 0 3px }
+.persona-list strong { font-weight:630; font-size:.94rem }
+.persona-list small { font-size:.92rem; color:var(--muted); margin:9px 0 22px }
+.persona-list em { margin-top:auto; color:var(--accent); font-size:.93rem; font-weight:690; font-style:normal; width:100%; justify-content:space-between }
+.persona-list em svg.lucide { background:transparent; color:inherit }
+.intro footer { padding:23px 0; flex-wrap:wrap }
+.invite { margin-top:18px; padding:16px 20px; border-radius:15px; background:#e3efee }
+.invite summary { color:var(--accent); font-weight:650 }
+.invite-content { display:flex; gap:24px; align-items:center; margin-top:16px; flex-wrap:wrap }
+.invite-content div { flex:1 1 340px; min-width:0 }
+.invite-content img { border-radius:14px }
+.invite p { margin:.65rem 0 }
+.invite input { width:min(100%,610px); background:white; margin:0 .8rem .5rem 0 }
+#film { background:#051a28; border:0; width:min(1140px,96vw); padding:0; border-radius:18px; color:white }
+#film::backdrop { background:#041522ca }
+#film form { padding:10px 18px; text-align:right }
+#film video { display:block; width:100%; max-height:80vh }
+.demo-name { margin-right:auto; font-size:.95rem }
+.change-role { font-weight:650; font-size:.92rem; min-height:42px }
+.tour { background:#e6f4f1; border:1px solid #c5e3df; border-radius:14px; padding:12px 18px; color:#173c48; font-size:.92rem; gap:1rem }
+.tour strong { color:#00655d; margin-right:.55rem }
+.tour .btn,.tour form { flex:none }
+#pendencias { scroll-margin-top:80px }
+@media(max-width:900px){
+ .intro-hero { background-size:auto,auto 100%; background-position:center,right -80px center }
+ .intro-hero>div { width:67% }
+ .intro-hero form span { display:none }
+ .persona-list { gap:10px }
+ .persona-list button { padding:16px }
+}
+@media(max-width:720px){
+ .intro-nav { flex-wrap:wrap; padding:12px 0; gap:4px }
+ .intro-nav nav { gap:20px; font-size:.9rem }
+ .intro-hero { background:linear-gradient(90deg,#071c2cf7,#09263aeb 53%,#081f31a8),url('/static/3d/vista.webp') center right / cover }
+ .intro-hero>div { width:100%; padding:22px }
+ .intro-hero p { font-size:.95rem }
+ .intro-hero h1 { margin:12px 0 }
+ .intro-hero strong { font-size:.62rem }
+ .intro-hero form { margin-top:16px }
+ .persona-list { grid-template-columns:1fr }
+ .persona-list button { padding:18px }
+ .persona-list small { margin:6px 0 14px }
+ .persona-list b { margin-top:7px }
+ .role-heading { margin:20px 0 12px; gap:2px }
+ .role-heading h2 { font-size:1.2rem }
+ .tour { flex-wrap:wrap; gap:.65rem; padding:12px 14px }
+ .change-role,.demo-name { font-size:.84rem }
+}
+@media(max-width:404px){.change-role svg { display:none } .demo-name { font-size:0 } .demo-name b { font-size:.84rem }}
+@media(prefers-reduced-motion:reduce){.persona-list button:hover { transform:none; transition:none }}

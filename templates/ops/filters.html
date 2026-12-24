@@ -1,0 +1,22 @@
+<form class="card ops-filters" method="get">
+  {% if kinds %}
+    <label>Tipo<select name="kind"><option value="">Todos</option>{% for code,label in kinds %}<option value="{{ code }}" {% if request.GET.kind == code %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  {% else %}
+    <label>Mês de referência<input type="month" name="month" value="{{ month }}"></label>
+  {% endif %}
+  <label>Situação<select name="status">
+    <option value="">Todas</option>
+    {% for code,label in statuses %}
+      <option value="{{ code }}" {% if request.GET.status == code %}selected{% endif %}>{% if kinds and code == 'open' %}Em aberto{% else %}{{ label }}{% endif %}</option>
+    {% endfor %}
+  </select></label>
+  <label>Condomínio<select name="building">
+    <option value="">Todos</option>
+    {% for item in buildings %}<option value="{{ item.pk }}" {% if request.GET.building == item.pk|stringformat:"s" %}selected{% endif %}>{{ item }}</option>{% endfor %}
+  </select></label>
+  {% if user.role != 'tech' %}<label>Técnico<select name="technician">
+    <option value="">Todos</option><option value="none" {% if request.GET.technician == "none" %}selected{% endif %}>Sem responsável</option>
+    {% for tech in technicians %}<option value="{{ tech.pk }}" {% if request.GET.technician == tech.pk|stringformat:"s" %}selected{% endif %}>{{ tech }}</option>{% endfor %}
+  </select></label>{% endif %}
+  <button class="btn primary">Filtrar</button><a class="btn" href="{{ request.path }}">Limpar</a>
+</form>

@@ -1,0 +1,105 @@
+{% extends "portfolio/base.html" %}
+{% block title %}{{ item }}{% endblock %}
+{% block body %}
+<header class="page-head">
+  <div>
+    {% if section == "building" %}
+    <a href="{% url 'buildings' %}">Condomínios</a><h1>{{ building.name }}</h1>
+    {% else %}
+    <a href="{% url 'building' building.pk %}">{{ building.name }}</a>
+    <h1>{% if lift %}{{ lift.code }}{% else %}Contrato até {{ item.end|date:"d/m/Y" }}{% endif %}</h1>
+    {% endif %}
+  </div>
+  <div class="actions">
+    <a class="btn" href="{% url edit_url item.pk %}"><i data-lucide="pencil"></i>Editar</a>
+    {% if section == "building" %}
+      <a class="btn secondary" href="{% url 'contract_new' %}?building={{ building.pk }}">Novo contrato</a>
+      <a class="btn primary" href="{% url 'lift_new' %}?building={{ building.pk }}">Novo elevador</a>
+    {% elif lift %}<a class="btn primary" href="#historico">Ver histórico</a>{% endif %}
+  </div>
+</header>
+{% if section == "building" %}
+<div class="grid">
+  <section class="card">
+    <h2>Endereço</h2>
+    <p>{{ building.address|default:"Endereço a confirmar" }}</p>
+    <p class="muted">{{ building.district }}{% if building.district and building.city %} · {% endif %}{{ building.city }}</p>
+    {% if item.notes %}<p>{{ item.notes|linebreaksbr }}</p>{% endif %}
+  </section>
+  <section class="card">
+    <h2>Contatos</h2>
+    <div class="pf-row">
+      <div><small>Síndico</small><strong>{{ building.manager|default:"—" }}</strong></div>
+      <div><a href="tel:{{ building.manager_phone }}">{{ building.manager_phone }}</a><small><a href="mailto:{{ building.manager_email }}">{{ building.manager_email }}</a></small></div>
+    </div>
+    <div class="pf-row">
+      <div><small>Zelador</small><strong>{{ building.caretaker|default:"—" }}</strong></div>
+      <a href="tel:{{ building.caretaker_phone }}">{{ building.caretaker_phone }}</a>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Elevadores</h2>
+    {% for row in lifts %}
+      <div class="pf-row">
+        <a href="{% url 'lift' row.pk %}">{{ row.code }}</a>
+        <span class="muted">{{ row.manufacturer }} {{ row.model }} · {{ row.stops }} paradas</span>
+      </div>
+    {% empty %}<p class="muted">Nenhum elevador cadastrado.</p>{% endfor %}
+  </section>
+  <section class="card">
+    <h2>Contratos</h2>
+    {% for row in contracts %}
+      <div class="pf-row">
+        <div><a href="{% url 'contract' row.pk %}">Até {{ row.end|date:"d/m/Y" }}</a><small>{{ row.get_status_display }}</small></div>
+        <strong>R$ {{ row.amount|floatformat:"2g" }}/mês</strong>
+      </div>
+    {% empty %}<p class="muted">Nenhum contrato cadastrado.</p>{% endfor %}
+  </section>
+</div>
+{% elif lift %}
+<div class="grid">
+  <section class="card">
+    <h2>Ficha técnica</h2>
+    {% if emergency %}<a class="pf-alarm" href="{% url 'ticket_list' %}?priority=emergency">Emergência · {{ emergency.description }}</a>{% endif %}
+    <dl class="pf-data">
+      <div><dt>Tipo</dt><dd>{{ lift.kind|default:"—" }}</dd></div>
+      <div><dt>Capacidade</dt><dd>{{ lift.capacity }} kg</dd></div>
+      <div><dt>Fabricante</dt><dd>{{ lift.manufacturer|default:"—" }}</dd></div>
+      <div><dt>Modelo</dt><dd>{{ lift.model|default:"—" }}</dd></div>
+      <div><dt>Paradas</dt><dd>{{ lift.stops }}</dd></div>
+      <div><dt>Ano</dt><dd>{{ lift.year|default:"—" }}</dd></div>
+      <div><dt>Número de série</dt><dd>{{ lift.serial|default:"—" }}</dd></div>
+    </dl>
+    {% if lift.notes %}<p>{{ lift.notes|linebreaksbr }}</p>{% endif %}
+    <div class="pf-row">
+      <strong>Próxima preventiva</strong>
+      {% if upcoming %}
+        <a href="{% url 'preventive_list' %}?pk={{ upcoming.pk }}&amp;month={{ upcoming.month|date:'Y-m' }}">{{ upcoming.scheduled|date:"d/m/Y" }} · {{ upcoming.get_status_display }}</a>
+      {% else %}<span class="muted">Sem agendamento</span>{% endif %}
+    </div>
+  </section>
+  {% include 'scene.html' with featured=lift door_fault=door_fault scene_detail=True %}
+</div>
+{% else %}
+<section class="card">
+  <h2>Condições do contrato</h2>
+  <dl class="pf-data">
+    <div><dt>Situação</dt><dd>{{ item.get_status_display }}</dd></div>
+    <div><dt>Vigência</dt><dd>{{ item.start|date:"d/m/Y" }} a {{ item.end|date:"d/m/Y" }}</dd></div>
+    <div><dt>Mensalidade</dt><dd>R$ {{ item.amount|floatformat:"2g" }}</dd></div>
+    <div><dt>Vencimento</dt><dd>Dia {{ item.due_day }}</dd></div>
+    <div><dt>Índice de reajuste</dt><dd>{{ item.adjustment_index|default:"—" }}</dd></div>
+    <div><dt>Próximo reajuste</dt><dd>{{ item.next_adjustment|date:"d/m/Y" }}</dd></div>
+    <div><dt>Preventiva</dt><dd>{% if item.interval == 1 %}Mensal{% else %}A cada {{ item.interval }} meses{% endif %}</dd></div>
+  </dl>
+  {% if item.notes %}<p>{{ item.notes|linebreaksbr }}</p>{% endif %}
+  <a class="btn" href="{% url 'preventive_list' %}?building={{ building.pk }}">Ver agenda do condomínio</a>
+</section>
+{% endif %}
+{% if section != "contract" %}{% include "portfolio/history.html" %}{% endif %}
+<details class="pf-archive">
+  <summary>Arquivar cadastro</summary>
+  <p>O cadastro sairá das listas e o histórico continuará armazenado.</p>
+  <form method="post" action="{% url archive_url item.pk %}">{% csrf_token %}<button class="btn danger">Confirmar arquivamento</button></form>
+</details>
+{% endblock %}

@@ -1,0 +1,4 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block css %}<link rel="stylesheet" href="{% static 'portfolio.css' %}">{% endblock %}
+{% block content %}<div class="portfolio">{% block body %}{% endblock %}</div>{% endblock %}

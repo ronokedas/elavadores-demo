@@ -1,0 +1,32 @@
+{% extends 'commercial/layout.html' %}
+{% block title %}Nova proposta{% endblock %}
+{% block body %}
+<div class="page-head"><div><a href="{% url 'quotes' %}">Propostas</a><h1>Nova proposta de reparo</h1></div></div>
+<form method="post" class="com-new" id="quote-form">
+  {% csrf_token %}{{ form.non_field_errors }}
+  <section class="card">
+    {% if issue %}<h2>Pendência da OS {{ issue.order }}</h2><p>{{ issue.item }} · {{ issue.description }}</p>{% endif %}
+    <div class="field">{{ form.lift.label_tag }}{{ form.lift }}{{ form.lift.errors }}</div>
+  </section>
+  <section class="card">
+    <h2>Peças e serviços</h2>
+    {{ items.management_form }}{{ items.non_form_errors }}
+    <div id="quote-rows">{% for row in items %}{% include 'commercial/row.html' %}{% endfor %}</div>
+    <template id="quote-template">{% include 'commercial/row.html' with row=items.empty_form %}</template>
+    <div class="com-head"><button type="button" class="btn secondary" id="quote-add"><i data-lucide="plus"></i>Adicionar item</button>
+      <div class="field">{{ form.labor.label_tag }}{{ form.labor }}{{ form.labor.errors }}</div>
+    </div>
+    <div class="com-total">Valor total <output id="quote-total">R$ 0,00</output></div>
+  </section>
+  <section class="card">
+    <h2>Condições da proposta</h2>
+    <div class="form-grid">
+      <div class="field">{{ form.deadline.label_tag }}{{ form.deadline }}{{ form.deadline.errors }}</div>
+      <div class="field">{{ form.valid_until.label_tag }}{{ form.valid_until }}{{ form.valid_until.errors }}</div>
+      <div class="field full">{{ form.terms.label_tag }}{{ form.terms }}{{ form.terms.errors }}</div>
+    </div>
+    <p class="muted">Confira os dados antes de emitir. A proposta ficará em rascunho até você registrar o envio.</p>
+    <div class="actions"><button class="btn primary">Criar proposta e gerar PDF</button><a class="btn secondary" href="{% url 'quotes' %}">Cancelar</a></div>
+  </section>
+</form>
+{% endblock %}

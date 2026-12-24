@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}{% if user.role == 'tech' %}Minhas visitas{% else %}Visão geral{% endif %}{% endblock %}
+{% block content %}
+{% if user.role == 'tech' %}
+  <div class="page-head">
+    <div><h1>Minhas visitas</h1><span class="muted">{{ today|date:"l, j \d\e F"|capfirst }}</span></div>
+    <a class="btn" href="{% url 'preventive_list' %}"><i data-lucide="calendar-days"></i>Preventivas</a>
+  </div>
+  <div class="grid">
+    {% for order in orders %}
+      <article class="card field-order">
+        <div class="actions"><span class="badge {% if order.kind == 'emergency' %}danger{% endif %}">{{ order.get_kind_display }}</span>OS {{ order.number }}</div>
+        <h2>{{ order.building.name }}</h2>
+        <strong>{{ order.lift.code }}</strong>
+        <p class="muted">{{ order.building.address }}</p>
+        <div class="actions">
+          {% if order.technician_id == user.pk and order.status != 'done' and order.status != 'canceled' %}
+            <a class="btn primary" href="{% url 'visit' order.pk %}">{% if order.status == 'open' %}Iniciar visita{% else %}Continuar visita{% endif %}<i data-lucide="arrow-right"></i></a>
+          {% endif %}
+          <a class="btn" href="{% url 'order_detail' order.pk %}">Ver ordem</a>
+        </div>
+      </article>
+    {% empty %}<div class="card empty">Nenhuma ordem em andamento. <a href="{% url 'preventive_list' %}">Consultar a agenda de preventivas</a></div>{% endfor %}
+  </div>
+  <a class="btn" href="{% url 'order_list' %}">Todas as ordens de serviço<i data-lucide="arrow-right"></i></a>
+{% else %}
+<div class="overview" data-owner="{{ company.pk }}-{{ user.pk }}">
+  <div class="page-head">
+    <div><h1>Visão geral</h1><span>{{ today|date:"F \d\e Y"|capfirst }}</span></div>
+    <a class="btn primary" href="{% url 'ticket_create' %}"><i data-lucide="plus"></i>Novo chamado</a>
+  </div>
+  <nav class="indicators" aria-label="Indicadores principais" data-refresh>
+    <a href="{% url 'lifts' %}">
+      <svg aria-hidden="true" viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="24" height="24" rx="3"/><path d="m10 6 6-4 6 4M16 14v16"/><path opacity=".13" stroke-width="9" d="M16 14v16"/></svg>
+      <span>Elevadores<strong>{{ counts.lifts }}</strong></span>
+    </a>
+    <a href="{% url 'preventive_list' %}?status=late" {% if counts.late %}class="is-late"{% endif %}>
+      <i data-lucide="calendar-days"></i><span>Preventivas atrasadas<strong>{{ counts.late }}</strong></span>
+    </a>
+    <a href="{% url 'ticket_list' %}?priority=emergency&amp;status=open" {% if counts.emergency %}class="is-urgent"{% endif %}>
+      <i data-lucide="siren"></i><span>Emergências<strong>{{ counts.emergency }}</strong></span>
+    </a>
+    <a href="{% url 'contracts' %}?due=60" title="Contratos a vencer nos próximos 60 dias">
+      <i data-lucide="file-clock"></i><span>Contratos a vencer<strong>{{ counts.contracts }}</strong></span>
+    </a>
+  </nav>
+  <div class="dashboard-grid">
+    <section class="card priorities" data-refresh>
+      <h2>Prioridades</h2>
+      <div class="priority-list">
+        {% if urgent %}
+          <a class="priority is-urgent" href="{% url 'ticket_list' %}?priority=emergency&amp;status=open" {% if door_fault and featured %}data-focus-door{% endif %}>
+            <i data-lucide="siren"></i>
+            <span><span class="badge danger">Emergência</span>
+              <strong>{{ urgent.building.name }}</strong>
+              <span>{% if urgent.lift %}{{ urgent.lift.code }} · {% endif %}{{ urgent.description|truncatechars:55 }}</span>
+            </span>
+            <i data-lucide="arrow-right"></i>
+          </a>
+        {% endif %}
+        {% if overdue %}
+          <a class="priority is-late" href="{% url 'preventive_list' %}?status=late">
+            <i data-lucide="triangle-alert"></i>
+            <span><span class="badge warning">Preventiva atrasada</span>
+              <strong>{{ overdue.lift.building.name }}</strong>
+              <span>{{ overdue.lift.code }}</span>
+            </span>
+            <i data-lucide="arrow-right"></i>
+          </a>
+        {% endif %}
+        {% if expiring %}
+          <a class="priority" href="{% url 'contracts' %}?due=60">
+            <i data-lucide="file-clock"></i>
+            <span><span class="badge">Contrato a vencer</span>
+              <strong>{{ expiring.building.name }}</strong>
+              <span>{% if days_left == 0 %}Hoje{% elif days_left == 1 %}Amanhã{% else %}Em {{ days_left }} dias{% endif %}</span>
+            </span>
+            <i data-lucide="arrow-right"></i>
+          </a>
+        {% endif %}
+        {% if not urgent and not overdue and not expiring %}<p class="empty">Nenhuma prioridade no momento.</p>{% endif %}
+      </div>
+      <div class="monthly">
+        <div><a href="{% url 'preventive_list' %}">Preventivas do mês</a><a href="{% url 'preventive_list' %}?status=done" aria-label="{{ counts.done }} de {{ counts.total }} preventivas concluídas">{{ counts.done }} de {{ counts.total }}</a></div>
+        <progress value="{{ counts.percent|stringformat:'d' }}" max="100" aria-label="Preventivas concluídas"></progress>
+      </div>
+    </section>
+    {% if featured %}
+      {% include 'scene.html' %}
+    {% else %}
+      <div class="card empty"><a href="{% url 'lifts' %}">Cadastrar elevador</a></div>
+    {% endif %}
+  </div>
+  <nav class="indicators more-stats" aria-label="Outros indicadores" data-refresh>
+    <a href="{% url 'buildings' %}"><i data-lucide="building-2"></i><span>Condomínios<strong>{{ counts.buildings }}</strong></span></a>
+    <a href="{% url 'ticket_list' %}?status=open"><i data-lucide="headset"></i><span>Chamados abertos<strong>{{ counts.tickets }}</strong></span></a>
+    <a href="{% url 'ticket_list' %}?priority=high&amp;status=open"><i data-lucide="circle-alert"></i><span>Prioridade alta<strong>{{ counts.high }}</strong></span></a>
+    <a href="{% url 'ticket_list' %}?priority=normal&amp;status=open"><i data-lucide="clipboard-list"></i><span>Prioridade normal<strong>{{ counts.normal }}</strong></span></a>
+    <a href="{% url 'quotes' %}?status=sent"><i data-lucide="file-pen-line"></i><span>Propostas em decisão<strong>{{ counts.quotes }}</strong></span></a>
+  </nav>
+  <section id="pendencias" class="card pending" data-refresh aria-live="polite">
+    <h2>Pendências de reparo</h2>
+    {% for issue in issues %}
+      <div>
+        <div><strong>{{ issue.lift.building.name }} · {{ issue.lift.code }}</strong>
+          <p>{{ issue.item }} · {{ issue.description }}</p></div>
+        <div class="actions">
+          <a class="btn" href="{% url 'order_detail' issue.order_id %}">OS {{ issue.order.number }}</a>
+          <a class="btn" href="{% url 'report_pdf' issue.order_id %}"><i data-lucide="file-text"></i>Relatório</a>
+          <a class="btn primary" href="{% url 'quote_new' %}?issue={{ issue.pk }}">Criar proposta</a>
+        </div>
+      </div>
+    {% empty %}<p class="muted">Não há pendências abertas.</p>{% endfor %}
+  </section>
+</div>
+{% endif %}
+{% endblock %}

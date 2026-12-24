@@ -1,0 +1,11 @@
+<section class="card">
+  <h2>Compartilhar com o síndico</h2>
+  <p class="muted">Baixe o PDF e anexe na conversa. Confira o texto antes de enviar.{% if not has_phone %} Selecione o contato ao abrir o WhatsApp.{% endif %}</p>
+  <textarea id="summary" aria-label="Resumo para compartilhar" rows="5" readonly>{{ summary }}</textarea>
+  <div class="actions">
+    <a class="btn secondary" href="{{ pdf_url }}?baixar=1"><i data-lucide="download"></i>Baixar PDF</a>
+    <button class="btn secondary" type="button" id="copy-summary">Copiar resumo</button>
+    <a class="btn primary" href="{{ whatsapp }}" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
+  </div>
+  <span role="status" id="copy-state"></span>
+</section>

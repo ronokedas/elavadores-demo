@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% load static %}
+{% block css %}<link rel="stylesheet" href="{% static 'commercial.css' %}">{% endblock %}
+{% block js %}<script type="module" src="{% static 'commercial.js' %}"></script>{% endblock %}
+{% block content %}<div class="commercial">{% block body %}{% endblock %}</div>{% endblock %}

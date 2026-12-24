@@ -1,0 +1,67 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Teste a manutenção de elevadores · 4D Tech Sistemas</title>
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+  <script type="module" src="{% static 'app.js' %}"></script>
+</head>
+<body class="intro">
+<header class="intro-nav">
+  <strong><i data-lucide="arrow-up-down"></i>{{ demo_company.name|default:"Vértice Elevadores" }}</strong>
+  <nav aria-label="Aprenda a usar">
+    <a href="{% static 'guia/manual.pdf' %}" target="_blank" rel="noopener"><i data-lucide="book-open"></i> Manual PDF</a>
+    <a href="{% static 'guia/demonstracao.mp4' %}" id="watch"><i data-lucide="circle-play"></i> Ver vídeo</a>
+  </nav>
+</header>
+<main class="intro-main">
+  <section class="intro-hero">
+    <div>
+      <strong>DEMO INTERATIVA &nbsp; / &nbsp; MANUTENÇÃO DE ELEVADORES</strong>
+      <h1>Uma operação.<br><em>Três perfis.</em></h1>
+      <p>Acompanhe uma visita de manutenção até a aprovação do reparo. Você pode trocar de perfil e continuar no mesmo sistema, sem cadastro.</p>
+      <form method="post">{% csrf_token %}<input type="hidden" name="tour" value="1">
+        <button class="btn primary" name="role" value="tech">Começar pelo roteiro <i data-lucide="arrow-right"></i></button>
+        <span>Comece como técnico</span>
+      </form>
+    </div>
+  </section>
+  <section aria-labelledby="roles">
+    <div class="role-heading"><h2 id="roles">{% if invite %}Trocar perfil{% else %}Ou escolha por onde entrar{% endif %}</h2>{% if invite %}<a class="btn secondary" href="#sala" id="share-room"><i data-lucide="qr-code"></i>Compartilhar sala</a>{% else %}<span>Use apenas dados fictícios</span>{% endif %}</div>
+    <form method="post" class="persona-list">{% csrf_token %}
+    <button name="role" value="tech" aria-label="Técnico">
+      <span><i data-lucide="wrench"></i>01 &nbsp; CAMPO</span>
+      <b>Técnico</b><strong>Mecânico ou eletrotécnico</strong>
+      <small>Consulte a agenda, faça o checklist no celular e gere o relatório da visita em PDF.</small>
+      <em>Ver minhas visitas <i data-lucide="arrow-up-right"></i></em>
+    </button>
+    <button name="role" value="office" aria-label="Escritório">
+      <span><i data-lucide="headset"></i>02 &nbsp; ATENDIMENTO</span>
+      <b>Escritório</b><strong>Atendente, assistente ou orçamentista</strong>
+      <small>Registre chamados, distribua visitas e transforme uma falha apontada pelo técnico em proposta.</small>
+      <em>Abrir a operação <i data-lucide="arrow-up-right"></i></em>
+    </button>
+    <button name="role" value="owner" aria-label="Gestor">
+      <span><i data-lucide="chart-no-axes-combined"></i>03 &nbsp; GESTÃO</span>
+      <b>Gestor</b><strong>Dono da empresa ou supervisor</strong>
+      <small>Acompanhe atrasos e contratos, registre a decisão do cliente e gere a ordem de serviço do reparo.</small>
+      <em>Explorar indicadores <i data-lucide="arrow-up-right"></i></em>
+    </button>
+    </form>
+  </section>
+  {% if invite %}
+    <details class="invite" id="sala"><summary>Testar com outra pessoa ou no celular</summary>
+    <div class="invite-content"><img width="216" alt="QR Code para abrir esta sala" src="{{ invite_qr }}">
+    <div><p>Aponte a câmera para o QR Code ou copie o link. No teste local, use a mesma rede Wi-Fi do computador.</p>
+    <p>Quem entrar poderá alterar os mesmos dados até {{ session_room.expires|date:"H:i" }} (horário de Brasília). Use apenas dados fictícios.</p>
+    <input aria-label="Link da sala" readonly value="{{ invite }}"><button type="button" class="btn" id="copy-invite">Copiar link da sala</button></div></div></details>
+  {% endif %}
+  <footer>4D Tech Sistemas <span>{% if session_room %}Sala compartilhada até {{ session_room.expires|date:"H:i" }} (Brasília){% else %}Sala de teste por 2 horas · Compartilhe em “Trocar perfil”{% endif %}</span></footer>
+  {% if user.is_authenticated and not is_demo %}<p>Ao escolher um perfil, você sairá da sua conta local. Para mantê-la aberta, use uma janela anônima.</p>{% endif %}
+</main>
+<dialog id="film" aria-label="Demonstração em vídeo"><form method="dialog"><button>Fechar <i data-lucide="x"></i></button></form>
+<video controls playsinline preload="none" src="{% static 'guia/demonstracao.mp4' %}?v=pt1">
+  <track kind="captions" label="Português (Brasil)" srclang="pt-BR" src="{% static 'guia/demonstracao.vtt' %}">
+</video></dialog>
+</body></html>

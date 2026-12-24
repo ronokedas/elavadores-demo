@@ -1,0 +1,9 @@
+{% extends 'commercial/layout.html' %}
+{% block title %}Alertas{% endblock %}
+{% block body %}<div class="page-head"><h1>Alertas</h1></div>
+<div class="grid">{% for alert in events %}<article class="card">
+<h2>{{ alert.get_kind_display }}</h2><p>{{ alert.event_date|date:"d/m/Y" }} · {{ alert.get_status_display }}</p>
+{% if alert.contract_id %}<a href="{% url 'contract' alert.contract_id %}">{{ alert.contract.building }}</a>{% endif %}
+{% if alert.quote_id %}<a href="{% url 'quote' alert.quote_id %}">{{ alert.quote }}</a>{% endif %}
+<form method="post" class="actions">{% csrf_token %}<input type="hidden" name="pk" value="{{ alert.pk }}"><button class="btn" name="action" value="seen">Visto</button><button class="btn" name="action" value="resolved">Resolver</button></form>
+</article>{% empty %}<p>Nenhum alerta nesta fila.</p>{% endfor %}</div>{% endblock %}

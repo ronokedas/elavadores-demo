@@ -1,0 +1,14 @@
+{% extends "portfolio/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block body %}
+<header class="page-head"><h1>{{ title }}</h1></header>
+<form method="post" class="card pf-editor">
+  {% csrf_token %}
+  <p class="muted">Os campos com * são obrigatórios.</p>
+  {% if child and not form.fields.building.queryset.exists %}
+    <p>Primeiro, <a href="{% url 'building_new' %}">cadastre um condomínio</a>.</p>
+  {% endif %}
+  {% include "portfolio/fields.html" %}
+  <div class="actions"><button class="btn primary">Salvar</button><a class="btn" href="{% url cancel %}">Cancelar</a></div>
+</form>
+{% endblock %}

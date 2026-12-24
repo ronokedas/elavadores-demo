@@ -1,0 +1,16 @@
+{% load static %}
+<section class="scene-card{% if scene_detail %} scene-detail{% endif %}" aria-label="Modelo ilustrativo do elevador" data-lift="{{ featured.pk }}">
+  <div id="elevador" class="elevator-view" {% if door_fault %}data-fault="door"{% endif %}></div>
+  <div class="scene-top">
+    <div><h2>{{ featured.building.name }}</h2><span>{{ featured.code }}</span></div>
+    <button type="button" aria-label="Ampliar modelo" aria-expanded="false" class="scene-toggle">
+      <i data-lucide="maximize-2"></i><i data-lucide="minimize-2"></i>
+    </button>
+  </div>
+  <div class="scene-bottom">
+    <small>Modelo ilustrativo</small>
+    {% if door_fault and urgent and not scene_detail %}<a class="scene-incident" href="{% url 'ticket_list' %}?priority=emergency&amp;status=open" hidden>Ver chamado <i data-lucide="arrow-up-right"></i></a>{% endif %}
+    {% if not scene_detail %}<a href="{% url 'lift' featured.pk %}">Ver ficha <i data-lucide="arrow-up-right"></i></a>{% endif %}
+  </div>
+</section>
+<script type="module" src="{% static 'elevador.js' %}"></script>

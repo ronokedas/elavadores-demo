@@ -1,0 +1,27 @@
+{% extends 'ops/base.html' %}
+{% block title %}Ordens de serviço{% endblock %}
+{% block operation %}
+<header class="page-head"><div><h1>Ordens de serviço</h1><p class="muted">Atendimentos e relatórios de visita</p></div>
+  {% if user.role != 'tech' %}<a class="btn primary" href="{% url 'order_create' %}"><i data-lucide="plus"></i>Nova ordem</a>{% endif %}
+</header>
+{% include 'ops/filters.html' %}
+<div class="ops-list">
+{% for o in rows %}
+  <article class="card ops-row {% if o.urgency == 0 %}urgent{% endif %}">
+    <div class="ops-site"><span class="badge {% if o.urgency == 0 %}danger{% elif o.status == 'done' %}success{% elif o.status == 'signature' %}warning{% endif %}">{{ o.get_kind_display }} · {{ o.get_status_display }}</span>
+      <h2><a href="{% url 'order_detail' o.pk %}">OS {{ o }} · {{ o.building }}</a></h2>
+      {{ o.lift.code }} · {{ o.technician|default:"Sem responsável" }} · {{ o.created_at|date:"d/m/Y" }}
+    </div>
+    <div class="actions">
+      {% if o.status == 'done' %}<a class="btn" href="{% url 'report_pdf' o.pk %}"><i data-lucide="file-text"></i>PDF</a>{% endif %}
+      <a class="btn secondary" href="{% url 'order_detail' o.pk %}">Ver ordem</a>
+      {% if user.role == 'tech' and o.status != 'done' and o.status != 'canceled' %}
+        <form action="{% url 'order_detail' o.pk %}" method="post">{% csrf_token %}
+          <button name="action" value="start" class="btn primary">{% if not o.technician_id %}Assumir visita{% elif o.status == 'signature' %}Coletar assinatura{% elif o.status == 'working' %}Continuar visita{% else %}Iniciar visita{% endif %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </article>
+{% empty %}<div class="card empty">Nenhuma ordem encontrada com esses filtros.</div>{% endfor %}
+</div>
+{% endblock %}

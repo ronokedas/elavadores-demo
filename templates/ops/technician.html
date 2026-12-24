@@ -1,0 +1,4 @@
+<select name="technician" aria-label="Técnico responsável">
+  <option value="">Sem responsável</option>
+  {% for tech in technicians %}<option value="{{ tech.pk }}" {% if tech.pk == current %}selected{% endif %}>{{ tech }}</option>{% endfor %}
+</select>

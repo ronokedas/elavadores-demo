@@ -1,0 +1,19 @@
+{% extends 'commercial/layout.html' %}
+{% block title %}Relatório de visita{% endblock %}
+{% block body %}
+<div class="page-head"><div><a href="{% url 'order_detail' order.pk %}">OS {{ order }}</a><h1>Relatório de visita</h1>{{ order.lift }}</div>
+  <a class="btn primary" href="{{ pdf_url }}" target="_blank" rel="noopener">Abrir PDF</a>
+</div>
+<div class="com-detail">
+  {% include 'commercial/share.html' %}
+  <section class="card">
+    <h2>Histórico de emissão</h2>
+    {% for doc in history %}
+      <div class="com-line"><div><a href="{% url 'document_pdf' doc.pk %}" target="_blank" rel="noopener">Relatório {{ doc }}</a><br>
+        <small class="muted">{{ doc.created_at|date:"d/m/Y H:i" }} · {{ doc.author|default:"Sistema" }}</small></div>
+        {% if doc.active %}<span class="badge success">Atual</span>{% endif %}
+      </div>
+    {% empty %}<p>Abra o PDF para concluir a emissão.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

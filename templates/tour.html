@@ -1,0 +1,48 @@
+{% with page=request.resolver_match.url_name %}
+{% if page == "dashboard" or page == "preventive_list" or page == "visit" or page == "order_detail" or page == "quote_new" or page == "quote" or page == "quotes" %}
+<section class="tour" aria-label="Roteiro da demonstração">
+  <div><strong><i data-lucide="compass"></i> Roteiro · {{ user.get_role_display }}</strong>
+  {% if page == 'visit' %}
+    {% if mode == 'sign' %}Simule o recebimento com um nome e uma assinatura fictícios.
+    {% elif mode == 'correct' %}Explique a correção antes de salvar uma nova versão.
+    {% else %}Confirme o equipamento. Para simular um reparo, marque um item como “Não conforme” e descreva a falha. Responda aos demais, confirme a ausência de foto e escolha a situação final.{% endif %}</div>
+  {% elif page == 'order_detail' and order.status == 'done' and user.role == 'tech' %}
+    Baixe o relatório em PDF. Se registrou uma falha, continue no escritório para orçar o reparo.</div>
+    <form method="post" action="{% url 'demo' request.room.token %}">{% csrf_token %}<button class="btn" name="role" value="office">Ir para Escritório <i data-lucide="arrow-right"></i></button></form>
+  {% elif page == 'order_detail' %}
+    A ordem de serviço (OS) reúne o equipamento, o responsável e o histórico do atendimento.</div>
+  {% elif page == 'preventive_list' and user.role == 'tech' %}
+    {% if rows %}Uma preventiva é uma visita programada. Escolha “Iniciar visita” ou retome uma ordem já aberta.{% else %}Não há visitas com estes filtros. Consulte a agenda completa ou abra “Ordens de serviço” para ver os relatórios.{% endif %}</div>
+    {% if not rows %}<a class="btn" href="{% url 'preventive_list' %}">Ver agenda completa</a>{% endif %}
+  {% elif user.role == 'tech' %}
+    {% if agenda_url %}
+    Consulte as preventivas disponíveis e inicie uma visita para gerar seu primeiro relatório.</div>
+    <a class="btn" href="{{ agenda_url }}">{% if 'scheduled' in agenda_url %}Ver agendadas{% elif 'late' in agenda_url %}Ver atrasadas{% else %}Ver em rota{% endif %} <i data-lucide="arrow-right"></i></a>
+    {% else %}
+    Não há preventivas pendentes. Consulte as ordens concluídas para abrir os relatórios ou continue o teste como Escritório.</div>
+    <form method="post" action="{% url 'demo' request.room.token %}">{% csrf_token %}<button class="btn" name="role" value="office">Ir para Escritório</button></form>
+    {% endif %}
+  {% elif page == 'quote_new' %}
+    Confira o item e preencha preço, mão de obra, prazo e condições. O sistema calcula o total e gera o PDF.</div>
+  {% elif page == 'quote' %}
+    {% if quote.execution_order_id %}Reparo programado. Abra a OS de execução para acompanhar a próxima visita.
+    {% elif quote.status == 'draft' %}Abra o PDF e clique em “Registrar envio” para simular a entrega ao cliente. Nenhum e-mail é enviado.
+    {% elif quote.status == 'sent' and user.role == 'office' %}Agora veja como a gestão registra a decisão do condomínio.
+    {% elif quote.status == 'sent' %}Simule a resposta do condomínio. Informe o motivo e escolha “Aprovar” para liberar a geração da ordem de serviço.
+    {% elif quote.status == 'approved' %}Selecione um técnico e clique em “Gerar OS de execução” para programar o reparo.
+    {% else %}Consulte o histórico da decisão na proposta.{% endif %}</div>
+    {% if quote.status == 'sent' and user.role == 'office' %}<form method="post" action="{% url 'demo' request.room.token %}">{% csrf_token %}<input type="hidden" name="quote" value="{{ quote.pk }}"><button class="btn" name="role" value="owner">Continuar como Gestor <i data-lucide="arrow-right"></i></button></form>{% endif %}
+  {% elif page == 'quotes' %}
+    Abra uma proposta para conferir o orçamento e a decisão do cliente ou crie uma a partir de uma pendência.</div>
+  {% elif page == 'preventive_list' %}
+    Consulte a programação do mês. Use “Atribuir técnico” para definir quem fará cada visita.</div>
+  {% elif user.role == 'office' %}
+    {% if issues %}A falha registrada em campo chegou ao escritório. Localize o equipamento e clique em “Criar proposta”.</div><a class="btn" href="#pendencias">Ver pendências <i data-lucide="arrow-down"></i></a>
+    {% else %}Organize a agenda de visitas ou use “Novo chamado” para registrar um pedido de atendimento.</div><a class="btn" href="{% url 'preventive_list' %}">Organizar visitas</a>{% endif %}
+  {% else %}
+    Confira os atrasos e os contratos próximos do vencimento. Abra uma proposta enviada para registrar a resposta do cliente.</div>
+    <a class="btn" href="{% url 'quotes' %}?status=sent">Ver propostas enviadas</a>
+  {% endif %}
+</section>
+{% endif %}
+{% endwith %}

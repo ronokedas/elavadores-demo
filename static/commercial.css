@@ -1,0 +1,19 @@
+.com-new{display:grid;gap:1rem}.com-head,.com-total{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}.com-total{font-weight:700;margin-top:1rem}.com-total output{color:var(--primary);font-size:1.5rem}#quote-rows{display:grid;gap:.7rem}.com-row{border-bottom:1px solid #dce6ea;padding-block:.7rem}#summary{margin-bottom:1rem}
+.commercial,.com-detail>div,.com-detail {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);align-items:start}
+.com-detail {grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.com-line,.com-row {display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--line)}
+.com-row {display:grid;grid-template-columns:minmax(0,3fr) minmax(85px,.7fr) minmax(135px,1fr) auto;align-items:end}
+.com-new section,.com-detail section {display:grid;gap:.85rem;min-width:0}
+.com-new .card h2,.com-detail .card h2 {margin:0;font-size:1.24rem}
+.com-total {color:var(--accent);background:var(--tint);border-radius:10px;padding:.8rem 1rem;font-size:1.2rem;margin:0}
+.com-detail dt {font-size:.88rem;color:var(--muted);margin-top:.65rem}
+.com-detail dd {margin:0;font-weight:570}
+.com-detail .field,.com-detail form p {margin-bottom:.8rem}
+.com-detail form .btn {min-height:46px}
+.com-head .actions {flex-wrap:nowrap}
+@media(max-width:850px){
+ .com-detail {grid-template-columns:minmax(0,1fr)}
+ .com-row {grid-template-columns:minmax(0,.75fr) minmax(0,1fr) auto;gap:.55rem}
+ .com-row .field:first-child {grid-column:1/-1}
+ .com-line,.com-head .actions {flex-wrap:wrap}
+}

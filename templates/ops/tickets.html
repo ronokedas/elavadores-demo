@@ -1,0 +1,50 @@
+{% extends 'ops/base.html' %}
+{% block title %}Chamados{% endblock %}
+{% block operation %}
+<header class="page-head"><div><h1>Chamados</h1><p class="muted">Fila por prioridade e horário de abertura</p></div><a class="btn primary" href="{% url 'ticket_create' %}"><i data-lucide="plus"></i>Novo chamado</a></header>
+<form method="get" class="card ops-filters">
+  <label>Situação<select name="status">
+    <option value="open" {% if status == "open" %}selected{% endif %}>Em aberto</option>
+    <option value="service" {% if status == "service" %}selected{% endif %}>Em atendimento</option>
+    <option value="resolved" {% if status == "resolved" %}selected{% endif %}>Resolvidos</option>
+    <option value="canceled" {% if status == "canceled" %}selected{% endif %}>Cancelados</option>
+    <option value="" {% if not status %}selected{% endif %}>Todas</option>
+  </select></label>
+  <label>Prioridade<select name="priority"><option value="">Todas</option>{% for code,label in priorities %}<option value="{{ code }}" {% if request.GET.priority == code %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  <button class="btn primary">Filtrar</button><a class="btn" href="{% url 'ticket_list' %}">Limpar</a>
+</form>
+<div class="ops-list">
+{% for t in tickets %}
+  <article class="card ops-row {% if t.urgency == 0 %}urgent{% endif %}" id="chamado-{{ t.pk }}">
+    <div class="ops-site">
+      <span class="badge {% if t.urgency == 0 %}danger{% elif t.urgency == 1 %}warning{% endif %}">{{ t.get_priority_display }} · {{ t.get_status_display }}</span>
+      <h2>{{ t.building }} · {% if t.lift_id %}<a href="{% url 'lift' t.lift_id %}">{{ t.lift.code }}</a>{% else %}Elevador a identificar{% endif %}</h2>
+      <p>{{ t.description }}</p>
+      <small class="muted">{{ t.origin }} · {{ t.opened_by }} · {{ t.created_at|date:"d/m/Y H:i" }}</small>
+      {% if t.resolved_at %}<p>Encerrado em {{ t.resolved_at|date:"d/m/Y H:i" }} · {{ t.reason }}</p>{% endif %}
+    </div>
+    <div class="actions">
+      {% if t.linked %}<a class="btn primary" href="{% url 'order_detail' t.linked %}">Ver ordem</a>
+      {% elif t.status == "open" %}
+        <details><summary class="btn primary">Abrir OS</summary>
+          <form action="{% url 'ticket_action' t.pk %}" method="post" class="ops-form">{% csrf_token %}
+            {% if not t.lift_id %}<label>Elevador<select name="lift" required><option value="">Selecione</option>
+              {% for item in t.options %}<option value="{{ item.pk }}">{{ item.code }}</option>{% endfor %}</select></label>{% endif %}
+            <label>Técnico{% include 'ops/technician.html' %}</label>
+            <button name="action" value="open" class="btn primary">Criar ordem</button>
+          </form>
+        </details>
+      {% endif %}
+      {% if t.status == "open" or t.status == "service" and not t.linked %}
+      <details><summary class="btn">Encerrar</summary>
+        <form method="post" action="{% url 'ticket_action' t.pk %}" class="ops-form">{% csrf_token %}
+          <label>Motivo<textarea name="reason" maxlength="500" required rows="2"></textarea></label>
+          <div class="actions"><button class="btn primary" name="action" value="resolved">Resolver</button><button class="btn danger" name="action" value="canceled">Cancelar chamado</button></div>
+        </form>
+      </details>
+      {% endif %}
+    </div>
+  </article>
+{% empty %}<div class="card empty">Nenhum chamado com esses filtros.</div>{% endfor %}
+</div>
+{% endblock %}

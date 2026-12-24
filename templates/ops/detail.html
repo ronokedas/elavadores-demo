@@ -1,0 +1,71 @@
+{% extends 'ops/base.html' %}
+{% block title %}OS {{ order }}{% endblock %}
+{% block operation %}
+<header class="page-head"><div><a class="ops-back" href="{% url 'order_list' %}"><i data-lucide="arrow-left"></i>Ordens de serviço</a>
+  <h1>OS {{ order }}</h1></div>
+  {% if order.status == "done" %}
+    <div class="actions">
+      <a class="btn primary" href="{% url 'report_pdf' order.pk %}" target="_blank" rel="noopener"><i data-lucide="download"></i>Baixar relatório PDF</a>
+      <a class="btn" href="{% url 'report_share' order.pk %}">Compartilhar</a>
+      {% if user.role != 'tech' %}<a class="btn" href="{% url 'visit' order.pk %}">Corrigir ordem</a>{% endif %}
+    </div>
+  {% elif order.status != 'canceled' %}
+    {% if user.role == 'tech' or order.technician_id %}
+    <form method="post">{% csrf_token %}<button class="btn primary" name="action" value="start">
+      {% if order.status == "signature" %}Coletar assinatura{% elif not order.technician_id %}Assumir visita{% elif order.status == "working" %}Continuar visita{% else %}Iniciar visita{% endif %}
+    </button></form>
+    {% endif %}
+  {% endif %}
+</header>
+<div class="ops-detail">
+  <section class="card {% if order.kind == 'emergency' and order.status != 'done' %}urgent{% endif %}">
+    <span class="badge {% if order.status == 'signature' %}warning{% elif order.status == 'done' %}success{% elif order.kind == 'emergency' %}danger{% endif %}">{{ order.get_kind_display }} · {{ order.get_status_display }}</span>
+    <h2>{{ order.building }} · {{ order.lift.code }}</h2>
+    <p class="muted">{{ order.building.address }}{% if order.building.district %} · {{ order.building.district }}{% endif %}</p>
+    <p>{{ order.description|linebreaksbr }}</p>
+    <dl class="ops-data">
+      <dt>Técnico</dt><dd>{{ order.technician|default:"Sem responsável" }}</dd>
+      <dt>Abertura</dt><dd>{{ order.created_at|date:"d/m/Y H:i" }}</dd>
+      {% if order.started_at %}<dt>Início</dt><dd>{{ order.started_at|date:"d/m/Y H:i" }}</dd>{% endif %}
+      {% if order.finished_at %}<dt>Conclusão</dt><dd>{{ order.finished_at|date:"d/m/Y H:i" }}</dd>{% endif %}
+      {% if order.ticket_id %}<dt>Chamado</dt><dd>#{{ order.ticket_id }} · {{ order.ticket.get_priority_display }}</dd>{% endif %}
+      {% if order.preventive_id %}<dt>Preventiva</dt><dd>{{ order.preventive.month|date:"m/Y" }} · {{ order.preventive.get_status_display }}</dd>{% endif %}
+    </dl>
+    {% if user.role != 'tech' and order.status != 'done' and order.status != 'canceled' %}
+    <form class="ops-inline" method="post">{% csrf_token %}
+      {% include 'ops/technician.html' with current=order.technician_id %}
+      <button class="btn secondary" name="action" value="assign">Atribuir técnico</button>
+    </form>{% endif %}
+  </section>
+  {% if order.status == 'signature' or order.status == 'done' %}
+  <section class="card">
+    <h2>{{ order.get_situation_display }}</h2>
+    {% if order.notes %}<p>{{ order.notes|linebreaksbr }}</p>{% endif %}
+    <h3>Próxima ação</h3><p>{{ order.next_action|default:"Sem ação adicional registrada" }}</p>
+    <h3>Recebimento</h3>
+    {% if order.signature %}<p>{{ order.receiver }}</p><img class="ops-signature" alt="Assinatura de recebimento" src="{{ order.signature }}">
+    {% else %}<p>{{ order.absence|default:"Sem responsável no local" }}</p>{% endif %}
+    {% if order.status == "signature" %}<p class="muted">O relatório será emitido após a assinatura.</p>{% endif %}
+    {% for doc in reports %}{% if not doc.active and doc.file %}<p><a href="{% url 'document_pdf' doc.pk %}">Relatório anterior {{ doc }}</a></p>{% endif %}{% endfor %}
+  </section>
+  <section class="card">
+    <h2>Pendências</h2>
+    {% for issue in issues %}
+      <article class="ops-issue">
+        <strong>{{ issue.item }}</strong> <span class="badge warning">{{ issue.get_status_display }}</span>
+        <p>{{ issue.description }}</p>
+        {% if user.role != 'tech' and issue.status == "open" %}<a class="btn primary" href="{% url 'quote_new' %}?issue={{ issue.pk }}">Criar proposta</a>{% endif %}
+      </article>
+    {% empty %}<p class="muted">Nenhuma pendência registrada.</p>{% endfor %}
+    {% if photos %}<h3>Fotos</h3><div class="ops-photos">{% for photo in photos %}<a href="{% url 'photo' photo.pk %}"><img src="{% url 'photo' photo.pk %}" alt="Foto {{ forloop.counter }} da visita"></a>{% endfor %}</div>{% endif %}
+  </section>
+  <section class="card"><h2>Checklist de visita</h2>
+    {% for item in order.checklist %}<div class="ops-result"><span>{{ item.item }}</span>
+      {% if item.result == "fail" %}<span class="badge danger">Não conforme</span><p>{{ item.notes }}</p>
+      {% elif item.result == "ok" %}<span class="badge success">Conforme</span>
+      {% else %}<span class="badge">Não se aplica</span>{% endif %}
+    </div>{% endfor %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

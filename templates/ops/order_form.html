@@ -1,0 +1,15 @@
+{% extends 'ops/base.html' %}
+{% block title %}Nova ordem{% endblock %}
+{% block operation %}
+<div class="ops-narrow">
+<header class="page-head"><h1>Nova ordem de serviço</h1></header>
+<form method="post" class="card ops-form">{% csrf_token %}
+  <label>Condomínio e elevador<select name="lift" required><option value="">Selecione o equipamento</option>
+    {% for lift in lifts %}<option value="{{ lift.pk }}">{{ lift }}</option>{% endfor %}</select></label>
+  <label>Tipo de serviço<select name="kind" required>{% for code,label in kinds %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select></label>
+  <label>Técnico{% include 'ops/technician.html' %}</label>
+  <label>Descrição<textarea name="description" required rows="4" maxlength="2000">{{ request.POST.description }}</textarea></label>
+  <div class="actions"><button class="btn primary">Abrir ordem</button><a class="btn" href="{% url 'order_list' %}">Cancelar</a></div>
+</form>
+</div>
+{% endblock %}

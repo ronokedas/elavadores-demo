@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>{{ company.name }} · {{ doc.get_kind_display }} {{ doc }}</title>
+<style>
+@page {
+  size: A4; margin: 14mm 15mm 17mm;
+  @bottom-left {content:"{% if company.demo %}DEMONSTRAÇÃO   /   DADOS FICTÍCIOS    •    {% endif %}{{ doc.get_kind_display }} {{ doc }}    ·    {{ doc.created_at|date:'d/m/Y H:i' }}";font:7pt sans-serif;color:#526273;}
+  @bottom-right {content:counter(page) "   /   " counter(pages);font:bold 8pt sans-serif;color:#243442;}
+}
+* {box-sizing:border-box}
+body {margin:0;font:9pt/1.35 "DejaVu Sans",sans-serif;color:#172a3c;overflow-wrap:anywhere}
+header {display:flex;align-items:center;border-top:2mm solid {{ primary }};padding:4mm 0}
+header img {max-width:43mm;max-height:15mm;margin-right:4mm}
+header b {font-size:12pt;display:block}
+header div {flex:1}
+header .right {flex:0 0 65mm;font-size:8pt}
+small,.small,.muted {color:#526273;font-size:8pt}
+.right {text-align:right}
+h1 {font-size:19pt;margin:0;letter-spacing:-.7pt}
+h2 {font-size:11pt;margin:5mm 0 2mm;break-after:avoid}
+p {margin:1mm 0;white-space:pre-line}
+label,th {font-size:7.3pt;letter-spacing:.55pt;font-weight:bold;text-transform:uppercase;color:#536579}
+label {display:block;margin-bottom:1mm}
+.hero,.grid {display:flex;justify-content:space-between;align-items:center;break-inside:avoid}
+.hero {padding:3.5mm 4.5mm;background:#f0f4f7;border-left:1.5mm solid {{ secondary }}}
+.hero b {font-size:12pt}
+.grid {margin:4mm 0;align-items:flex-start;gap:4mm}
+.grid>div {flex:1;min-width:0}
+.grid b {display:block;margin-bottom:1mm}
+.grid .wide {flex:1.6}
+table {width:100%;border-collapse:collapse;table-layout:fixed;font-size:8.5pt}
+td,th {text-align:left;padding:1.15mm 2mm;border-bottom:.22mm solid #dce5ec}
+th {background:#f0f4f7;border-top:.55mm solid {{ primary }}}
+tr {break-inside:avoid}
+.ok {color:#116253}
+.fail {color:#a43921;font-weight:bold}
+.na {color:#556578}
+.receipt {padding:3mm 0;border-top:.6mm solid {{ secondary }}}
+.receipt img {display:block;max-height:17mm;max-width:57mm}
+.quote td,.quote th {padding:3mm 2mm}
+.quote .grid {margin:7mm 0}
+.totals {width:96mm;margin:5mm 0 6mm auto;break-inside:avoid}
+.totals p {display:flex;justify-content:space-between;padding:1mm 2mm}
+.total {background:#edf2f6;font-size:12pt;border-bottom:1mm solid {{ primary }}}
+.issue {border-left:.75mm solid #b65234;padding:1mm 3mm;break-inside:avoid}
+</style>
+</head>
+<body class="{{ doc.kind }}">
+<header>
+  {% if company.logo %}<img src="private:logo" alt="">{% endif %}
+  <div><b>{{ company.name }}</b><small>{% if company.legal_name %}{{ company.legal_name }}<br>{% endif %}{{ company.document }}</small></div>
+  <div class="right">{{ company.phone }}{% if company.phone and company.email %} · {% endif %}{{ company.email }}<br><small>{{ company.address }}</small></div>
+</header>
+<div class="hero">
+  <div><h1>{% if order %}Relatório de visita{% else %}Proposta de reparo{% endif %}</h1>
+    {% if order %}{{ order.get_kind_display }} · OS {{ order }}{% else %}Validade até {{ quote.valid_until|date:"d/m/Y" }}{% endif %}</div>
+  <div class="right"><b>{% if order %}{{ doc }}{% else %}{{ quote }}{% endif %}</b><br><small>Emissão em {{ doc.created_at|date:"d/m/Y" }}</small></div>
+</div>
+<div class="grid">
+  <div class="wide"><label>Condomínio</label><b>{{ source.building.name }}</b>
+    <span class="muted">{{ source.building.address }}{% if source.building.district %} · {{ source.building.district }}{% endif %} · {{ source.building.city }}</span></div>
+  <div><label>Elevador</label><b>{{ source.lift.code }}</b>
+    <span class="muted">{{ source.lift.manufacturer }} {{ source.lift.model }}{% if source.lift.serial %} · Série {{ source.lift.serial }}{% endif %}</span></div>
+  {% if order %}<div><label>Atendimento</label><b>{{ order.finished_at|date:"d/m/Y" }}</b>
+    {{ order.started_at|date:"H:i" }} – {{ order.finished_at|date:"H:i" }}</div>{% endif %}
+</div>
+{% if order %}
+<div class="grid">
+  <div><label>Técnico</label><b>{{ order.technician|default:"Não informado" }}</b></div>
+  <div><label>Situação final</label><b class="{% if order.situation == 'released' %}ok{% else %}fail{% endif %}">{{ order.get_situation_display }}</b></div>
+  <div><label>Próxima preventiva</label><b>{{ upcoming.scheduled|date:"d/m/Y"|default:"A programar" }}</b></div>
+</div>
+{% if order.description %}<p>{{ order.description }}</p>{% endif %}
+<h2>Itens verificados</h2>
+<table>
+  <thead><tr><th style="width:39%">Verificação</th><th style="width:25%">Resultado</th><th>Observação</th></tr></thead>
+  <tbody>{% for entry in order.checklist %}
+    <tr><td>{{ entry.item }}</td><td class="{{ entry.result }}">{% if entry.result == "ok" %}Conforme{% elif entry.result == "fail" %}Não conforme{% else %}Não se aplica{% endif %}</td><td>{{ entry.notes|default:"—" }}</td></tr>
+  {% empty %}<tr><td colspan="3">Sem itens registrados</td></tr>{% endfor %}</tbody>
+</table>
+<h2>Pendências</h2>
+{% for issue in issues %}<p class="issue"><b>{{ issue.item }}</b> · {{ issue.description }}</p>{% empty %}<p>Nenhuma pendência registrada.</p>{% endfor %}
+{% if order.notes %}<p><b>Observação</b> · {{ order.notes }}</p>{% endif %}
+{% if order.next_action %}<p><b>Próxima ação</b> · {{ order.next_action }}</p>{% endif %}
+{% if company.report_text %}<p class="small">{{ company.report_text }}</p>{% endif %}
+{% else %}
+{% if quote.issue %}<h2>Reparo solicitado</h2><p>{{ quote.issue.item }} · {{ quote.issue.description }}</p>{% endif %}
+<h2>Composição da proposta</h2>
+<table>
+  <thead><tr><th style="width:43%">Peça ou serviço</th><th class="right" style="width:11%">Qtde.</th><th class="right">Unitário</th><th class="right">Subtotal</th></tr></thead>
+  <tbody>{% for row in rows %}
+    <tr><td>{{ row.description }}</td><td class="right">{{ row.quantity }}</td><td class="right">{{ row.price }}</td><td class="right">{{ row.subtotal }}</td></tr>
+  {% endfor %}</tbody>
+</table>
+<div class="totals">
+  <p><span>Peças e itens</span><span>{{ parts }}</span></p>
+  <p><span>Mão de obra</span><span>{{ labor }}</span></p>
+  <p class="total"><b>Total</b><b>{{ total }}</b></p>
+</div>
+<h2>Prazo de execução</h2><p>{{ quote.deadline }}</p>
+<h2>Condições comerciais</h2><p>{{ quote.terms }}</p>
+{% endif %}
+<div class="grid receipt">
+  <div><label>Responsável técnico</label><b>{{ company.engineer|default:"Não informado" }}</b>{{ company.registration }}</div>
+  {% if order %}
+  <div><label>Recebimento da visita</label>
+    {% if order.signature %}<img src="private:signature" alt="Assinatura"><b>{{ order.receiver }}</b>
+      <small>O recebimento não implica aprovação de orçamento.</small>
+    {% else %}<b>Sem responsável no local</b><p>{{ order.absence }}</p>{% endif %}
+  </div>
+  {% else %}<div><label>Contato para aprovação</label><b>{{ company.name }}</b>{{ company.phone }} {{ company.email }}</div>{% endif %}
+</div>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{% extends "portfolio/base.html" %}
+{% block title %}{% if section == "lift" %}Elevadores{% else %}{{ label }}s{% endif %}{% endblock %}
+{% block body %}
+<header class="page-head">
+  <div>
+    <h1>{% if section == "lift" %}Elevadores{% else %}{{ label }}s{% endif %}</h1>
+    <span class="muted">{{ rows|length }} registro{{ rows|length|pluralize:"s" }}{% if due %} com vencimento nos próximos 60 dias{% endif %}</span>
+  </div>
+  <a class="btn primary" href="{% url create_url %}"><i data-lucide="plus"></i>Novo {{ label|lower }}</a>
+</header>
+<section class="card">
+  <form method="get" class="pf-search" role="search">
+    <input name="q" type="search" value="{{ query }}" aria-label="Pesquisar" maxlength="160"
+      placeholder="{% if section == 'building' %}Nome, endereço, síndico ou zelador{% elif section == 'lift' %}Identificação, fabricante ou condomínio{% else %}Condomínio ou índice de reajuste{% endif %}">
+    {% if due %}<input type="hidden" name="due" value="60">{% endif %}
+    <button class="btn secondary"><i data-lucide="search"></i>Buscar</button>
+    {% if section == "contract" and not due %}<a class="btn" href="?due=60&amp;q={{ query|urlencode }}">Vencem em 60 dias</a>{% endif %}
+    {% if query or due %}<a class="btn" href="{% url list_url %}">Limpar filtros</a>{% endif %}
+  </form>
+  {% if rows %}
+  <div class="table-wrap stack">
+    <table>
+      <thead><tr>
+        {% if section == "building" %}
+          <th>Condomínio</th><th>Síndico</th><th>Zelador</th><th>Elevadores</th>
+        {% elif section == "lift" %}
+          <th>Elevador</th><th>Condomínio</th><th>Fabricante</th><th>Capacidade</th><th>Paradas</th>
+        {% else %}
+          <th>Condomínio</th><th>Mensalidade</th><th>Reajuste</th><th>Vencimento</th><th>Situação</th>
+        {% endif %}
+      </tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+        {% if section == "building" %}
+          <td data-label="Condomínio"><div><a href="{% url 'building' row.pk %}">{{ row.name }}</a><small>{{ row.address }}{% if row.district %} · {{ row.district }}{% endif %} {{ row.city }}</small></div></td>
+          <td data-label="Síndico"><div>{{ row.manager|default:"—" }}<small>{{ row.manager_phone }}</small></div></td>
+          <td data-label="Zelador"><div>{{ row.caretaker|default:"—" }}<small>{{ row.caretaker_phone }}</small></div></td>
+          <td data-label="Elevadores">{{ row.equipment }}</td>
+        {% elif section == "lift" %}
+          <td data-label="Elevador"><div><a href="{% url 'lift' row.pk %}">{{ row.code }}</a><small>{{ row.kind }}</small></div></td>
+          <td data-label="Condomínio"><a href="{% url 'building' row.building_id %}">{{ row.building }}</a></td>
+          <td data-label="Fabricante"><div>{{ row.manufacturer|default:"—" }}<small>{{ row.model }}</small></div></td>
+          <td data-label="Capacidade">{{ row.capacity }} kg</td>
+          <td data-label="Paradas">{{ row.stops }}</td>
+        {% else %}
+          <td data-label="Condomínio"><div><a href="{% url 'contract' row.pk %}">{{ row.building }}</a><small>Desde {{ row.start|date:"d/m/Y" }}</small></div></td>
+          <td data-label="Mensalidade">R$ {{ row.amount|floatformat:"2g" }}</td>
+          <td data-label="Reajuste"><div>{{ row.next_adjustment|date:"d/m/Y" }}<small>{{ row.adjustment_index }}</small></div></td>
+          <td data-label="Vencimento"><span class="badge {% if row.end < today %}danger{% elif row.end <= soon %}warning{% endif %}">{{ row.end|date:"d/m/Y" }}</span></td>
+          <td data-label="Situação">{{ row.get_status_display }}</td>
+        {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="empty">{% if query or due %}Nenhum resultado para esses filtros.{% else %}Nenhum cadastro até agora.{% endif %}</p>{% endif %}
+</section>
+{% endblock %}
