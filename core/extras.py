@@ -257,7 +257,12 @@ def client_document(request, token, pk):
     link = _live_link(token)
     order = get_object_or_404(Order, company=link.company, building=link.building,
                               active=True, status="done", pk=pk)
-    return _download(request, make_report(order, None))
+    doc = make_report(order, None)
+    if not doc.file:  # primeira emissão pode falhar; tenta de novo antes de desistir
+        doc = make_report(order, None)
+    if not doc.file:
+        raise Http404("Relatório temporariamente indisponível.")
+    return _download(request, doc)
 
 
 @require_safe
