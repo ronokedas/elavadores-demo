@@ -217,6 +217,9 @@ class ExtrasDemoTests(TestCase):
         self.assertEqual(cert.status_code, 200)
         self.assertEqual(cert['Content-Type'], 'application/pdf')
         building = Building.objects.filter(company=self.demo, active=True).first()
+        # certificado e relatório da mesma OS coexistem
+        report = self.client.get(reverse('report_pdf', args=[order.pk]))
+        self.assertEqual(report.status_code, 200)
         plan = self.client.get(reverse('plan_pdf', args=[building.pk]))
         self.assertEqual(plan.status_code, 200)
         self.assertEqual(plan['Content-Type'], 'application/pdf')

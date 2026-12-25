@@ -213,8 +213,9 @@ class Document(Numbered):
     class Meta:
         constraints=[
             models.UniqueConstraint(fields=['company','kind','number'],name='doc_num'),
-            models.UniqueConstraint(fields=['order'],condition=Q(active=True),name='doc_current_order'),
-            models.UniqueConstraint(fields=['quote'],condition=Q(active=True),name='doc_current_quote')]
+            models.UniqueConstraint(fields=['order','kind'],condition=Q(active=True),name='doc_current_order'),
+            models.UniqueConstraint(fields=['quote','kind'],condition=Q(active=True),name='doc_current_quote'),
+            models.UniqueConstraint(fields=['building','kind'],condition=Q(active=True,kind='plan'),name='doc_current_plan')]
 
 class Alert(Record):
     kind=state(contract='Vencimento',adjustment='Reajuste',late='Preventiva atrasada',quote='Proposta expirando')
