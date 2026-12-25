@@ -52,3 +52,25 @@ docker compose exec app python manage.py criar_empresa --nome "Empresa Exemplo" 
 ```
 
 Para cadastrar uma empresa operacional com carteira inicialmente vazia, omita `--demo`. Para habilitar recuperação por e-mail, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` e `FROM_EMAIL` no ambiente autorizado. A instalação local de demonstração não depende de SMTP.
+
+## Roadmap demo (dez/2026) — convencer em 2 minutos
+
+Tela inicial com selo de 20+ anos, implantação presencial em Belém/Ananindeua, WhatsApp visível
+e 4 perfis (Técnico, Escritório, Gestor e **Síndico**). O roteiro guiado mostra o progresso
+(1 visita → 2 proposta → 3 aprovação do síndico → 4 OS de execução) e termina com CTA no WhatsApp.
+
+- **Portal/link do síndico** (`Portal do síndico` no menu): QR Code por condomínio para abrir
+  chamado, acompanhar visitas/chamados, aprovar ou recusar proposta e baixar relatório,
+  certificado da cabine e plano da edificação. Link revogável, sem senha.
+- **WhatsApp em modo teste** pelo whatsapp-webjs-api do portfólio
+  (`POST https://zap.4dtech.com.br/send-message`, só texto): mensagens automáticas apenas
+  simulam e registram; envio real só com opt-in explícito na tela, número informado e limite
+  anti-spam (3/hora, 20/dia por empresa), controlado por `WHATSAPP_DEMO_REAL`.
+- **Certificado de cabine + plano da edificação (PDF)** conforme a Lei Estadual do Pará
+  nº 7.393/2010 (revisão periódica, plano por edificação, certificado afixado na cabine).
+- **Financeiro simples demonstrativo**: mensalidades geradas dos contratos, Pix/boleto apenas
+  simulados (códigos fictícios, sem cobrança real), régua de cobrança em 3 etapas pelo WhatsApp
+  em modo teste, inadimplência e exportação CSV para o contador.
+- **Deploy da VPS versionado**: `compose.vps.yaml` + `deploy-vps.sh` (backup de código/banco,
+  build só do projeto elevadores, conferência da demo e dos vizinhos). Segredos ficam no `.env`
+  do servidor (modelo em `.env.example`), nunca no Git.

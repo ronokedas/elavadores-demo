@@ -1,0 +1,21 @@
+.extras{display:grid;gap:var(--gap)}.extras .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--gap)}
+.extras .kpi b{font-size:1.7rem;display:block}.extras table{width:100%;border-collapse:collapse}.extras th,.extras td{text-align:left;padding:.6rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
+.extras .qr{width:150px;height:150px}.extras .row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.extras input[type=text],.extras input[type=tel],.extras select,.extras textarea{width:100%;padding:.65rem;border:1px solid var(--line);border-radius:10px;font:inherit}
+.extras .demo-tag{background:#fff4d6;border:1px solid #e5c15c;border-radius:10px;padding:.6rem .8rem}
+.portal{max-width:980px;margin:auto;padding:20px 4% 48px;display:grid;gap:18px}
+.portal-head{background:linear-gradient(100deg,#071b2a,#0b2d3a);color:#fff;border-radius:22px;padding:28px}
+.portal-head h1{margin:.3rem 0;font-size:clamp(28px,4vw,42px);letter-spacing:-.04em}
+.portal-head .selo{color:#98e9d8;font-size:.72rem;letter-spacing:.12em;font-weight:700}
+.portal .card{background:#fff;border:1px solid #d6e1e4;border-radius:18px;padding:20px}
+.portal .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.portal form{display:grid;gap:.7rem}.portal label{font-weight:650;font-size:.9rem}
+.portal input,.portal select,.portal textarea{width:100%;padding:.65rem;border:1px solid #cbd6dc;border-radius:10px;font:inherit}
+.btn.whats{background:#22c55e;color:#062b16;font-weight:750}
+.tour-steps{display:flex;gap:.4rem;flex-wrap:wrap;margin:.55rem 0 0;padding:0;list-style:none;font-size:.8rem}
+.tour-steps li{border:1px solid #b9d8d2;border-radius:999px;padding:.22rem .6rem;color:#41606b;background:#fff}
+.tour-steps li.done{background:#dff3ef;color:#00655d;font-weight:700}
+.tour-steps li.now{background:#00796f;color:#fff;font-weight:750;box-shadow:0 0 0 3px #76ebd455}
+@keyframes pulse-next{0%,100%{box-shadow:0 0 0 0 #76ebd488}50%{box-shadow:0 0 0 7px #76ebd400}}
+.next-step{animation:pulse-next 1.6s infinite}
+@media(prefers-reduced-motion:reduce){.next-step{animation:none}}

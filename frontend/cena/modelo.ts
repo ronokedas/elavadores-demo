@@ -69,7 +69,7 @@ export async function loadScene(canvas: HTMLCanvasElement, context: WebGL2Render
   scene.background = new T.Color(0x081923)
   scene.environment = studio()
   scene.fog = new T.FogExp2(0x04131d,.017)
-  const model = (await new GLTFLoader().loadAsync('/static/3d/elevador.glb')).scene
+  const model = (await new GLTFLoader().loadAsync((location.pathname.startsWith('/elevadores/') ? '/elevadores' : '') + '/static/3d/elevador.glb')).scene
   scene.add(model)
   const camera = new T.PerspectiveCamera(30,1,.1,40)
   const materials = new Map<string,T.MeshStandardMaterial>()

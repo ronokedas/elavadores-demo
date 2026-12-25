@@ -3,13 +3,13 @@ from decimal import Decimal
 
 from django.utils import timezone
 
-from .models import Alert, Building, Contract, Document, Issue, Lift, Order, Photo, Preventive, Quote, Ticket, User
+from .models import Alert, Building, Charge, ClientLink, Contract, Document, Issue, Lift, MessageLog, Order, Photo, Preventive, Quote, Ticket, User
 
 
 def clear(company):
     if not company.demo:
         raise ValueError('Só é permitido limpar ambientes fictícios.')
-    for model in (Alert, Document, Photo, Quote, Issue, Order, Preventive, Ticket, Contract, Lift, Building):
+    for model in (MessageLog, Charge, ClientLink, Alert, Document, Photo, Quote, Issue, Order, Preventive, Ticket, Contract, Lift, Building):
         model.objects.filter(company=company, active=True).update(active=False)
 
 
@@ -31,7 +31,9 @@ def seed(company):
     lifts = []
     for i, name in enumerate(buildings):
         building=Building.objects.create(company=company,name=name,address=f'Rua de demonstração, {100+i*15}',
-                                          district=['Umarizal','Nazaré','Marco','Batista Campos','Campina'][i])
+                                          district=['Umarizal','Nazaré','Marco','Batista Campos','Campina'][i],
+                                          manager=['Maria Síndica','João Síndico','Ana Síndica','Carlos Síndico','Lúcia Síndica'][i],
+                                          manager_phone=f'91 90000-000{i+1}', caretaker='Zelador fictício')
         contract=Contract.objects.create(company=company,building=building,start=today-timedelta(days=320),
                     end=today+timedelta(days=[15,30,60,90,130][i]),next_adjustment=today+timedelta(days=30),
                     amount=Decimal(1650+350*i))
@@ -56,5 +58,12 @@ def seed(company):
     Quote.objects.create(company=company,building=target.building,lift=target,issue=issue,valid_until=today+timedelta(days=10),
                          items=[{'description':'Operador de porta','quantity':1,'price':'790.00'}],
                          labor=Decimal(280),total=Decimal(1070),status='sent',sent_at=timezone.now())
+    from .extras import generate_charges
+    generate_charges(company, month)
+    generate_charges(company, previous)
+    Charge.objects.filter(company=company, competence=previous).exclude(
+        building__name='Edifício Nazaré').update(status='paid', paid_at=timezone.now())
+    Charge.objects.filter(company=company, competence=previous,
+                          building__name='Edifício Nazaré').update(status='overdue', reminder_stage=2)
     from .routines import generate
     generate(company)

@@ -1,0 +1,56 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<title>{{ company.name }} · {{ doc.get_kind_display }} {{ doc }}</title>
+<style>
+@page{size:A4;margin:14mm 15mm 17mm;
+@bottom-left{content:"{% if company.demo %}DEMONSTRAÇÃO / DADOS FICTÍCIOS • {% endif %}{{ doc.get_kind_display }} {{ doc }}";font:7pt sans-serif;color:#526273}
+@bottom-right{content:counter(page)" / "counter(pages);font:bold 8pt sans-serif}}
+body{margin:0;font:10pt/1.45 "DejaVu Sans",sans-serif;color:#172a3c}
+header{border-top:2mm solid #00796f;padding:4mm 0}header b{font-size:13pt}
+.hero{background:#f0f4f7;border-left:1.5mm solid #00a49c;padding:5mm;margin:5mm 0}
+h1{font-size:20pt;margin:0 0 2mm}h2{font-size:12pt;margin:6mm 0 2mm}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:1.4mm 2mm;border-bottom:.22mm solid #dce5ec}
+th{background:#f0f4f7}.big{font-size:13pt}.muted{color:#526273}.stamp{border:.6mm solid #00796f;
+border-radius:3mm;padding:4mm;margin-top:6mm;text-align:center}
+</style></head><body>
+<header><b>{{ company.name }}</b><br><span class="muted">{{ company.document }} {{ company.phone }} {{ company.email }}</span></header>
+{% if kind == 'certificate' %}
+<div class="hero"><h1>Certificado de revisão</h1>
+<p class="big">Para afixação na cabine do elevador</p></div>
+<table>
+<tr><th>Edificação</th><td>{{ order.building.name }} — {{ order.building.address }}, {{ order.building.district }}, {{ order.building.city }}/PA</td></tr>
+<tr><th>Elevador</th><td>{{ order.lift.code }} · {{ order.lift.manufacturer }} {{ order.lift.model }}{% if order.lift.serial %} · Série {{ order.lift.serial }}{% endif %}</td></tr>
+<tr><th>Revisão realizada em</th><td>{{ order.finished_at|date:"d/m/Y" }} (OS {{ order }})</td></tr>
+<tr><th>Técnico</th><td>{{ order.technician|default:"Não informado" }}</td></tr>
+<tr><th>Situação</th><td><b>{{ order.get_situation_display }}</b></td></tr>
+<tr><th>Próxima revisão programada</th><td>{{ upcoming.scheduled|date:"d/m/Y"|default:"A programar" }}</td></tr>
+<tr><th>Responsável técnico</th><td>{{ company.engineer|default:"Não informado" }} {{ company.registration }}</td></tr>
+</table>
+<div class="stamp">Manutenção e revisão periódicas conforme a Lei Estadual do Pará
+nº 7.393/2010 (certificado afixado na cabine a cada visita).
+{% if company.demo %}<br><b>Documento de demonstração — dados fictícios.</b>{% endif %}</div>
+{% else %}
+<div class="hero"><h1>Plano de manutenção da edificação</h1>
+<p class="big">{{ building.name }} — {{ building.address }}, {{ building.district }}, {{ building.city }}/PA</p></div>
+<p>Síndico: <b>{{ building.manager|default:"Não informado" }}</b> {{ building.manager_phone }}
+· Zelador: {{ building.caretaker|default:"Não informado" }} {{ building.caretaker_phone }}</p>
+{% if contract %}<p>Contrato vigente até <b>{{ contract.end|date:"d/m/Y" }}</b> ·
+preventiva a cada {{ contract.interval }} mês(es) · reajuste {{ contract.adjustment_index }}
+em {{ contract.next_adjustment|date:"d/m/Y" }}.</p>{% endif %}
+<h2>Elevadores cobertos</h2>
+<table><tr><th>Código</th><th>Tipo</th><th>Fabricante/modelo</th><th>Paradas</th><th>Ano</th></tr>
+{% for lift in lifts %}<tr><td>{{ lift.code }}</td><td>{{ lift.kind }}</td>
+<td>{{ lift.manufacturer }} {{ lift.model }}</td><td>{{ lift.stops }}</td><td>{{ lift.year|default:"—" }}</td></tr>{% endfor %}</table>
+<h2>Rotina de cada visita preventiva</h2>
+<table>{% for item in checklist %}<tr><td>{{ forloop.counter }}</td><td>{{ item }}</td>
+<td>Verificar, registrar foto quando houver falha e assinar o relatório.</td></tr>{% endfor %}</table>
+<h2>Próximas visitas programadas</h2>
+<table><tr><th>Data</th><th>Elevador</th><th>Situação</th></tr>
+{% for visit in upcoming %}<tr><td>{{ visit.scheduled|date:"d/m/Y" }}</td>
+<td>{{ visit.lift.code }}</td><td>{{ visit.get_status_display }}</td></tr>
+{% empty %}<tr><td colspan="3">A programar.</td></tr>{% endfor %}</table>
+<div class="stamp">Plano por edificação e revisão periódica conforme a Lei Estadual do Pará
+nº 7.393/2010. A cada visita, o certificado de revisão é afixado na cabine e o relatório
+fica disponível ao síndico.
+{% if company.demo %}<br><b>Documento de demonstração — dados fictícios.</b>{% endif %}</div>
+{% endif %}
+</body></html>

@@ -1,14 +1,20 @@
 {% with page=request.resolver_match.url_name %}
 {% if page == "dashboard" or page == "preventive_list" or page == "visit" or page == "order_detail" or page == "quote_new" or page == "quote" or page == "quotes" %}
 <section class="tour" aria-label="Roteiro da demonstração">
-  <div><strong><i data-lucide="compass"></i> Roteiro · {{ user.get_role_display }}</strong>
+  <div><strong><i data-lucide="compass"></i> Roteiro guiado · {{ user.get_role_display }}</strong>
+  <ol class="tour-steps" aria-label="Progresso do teste">
+    <li class="{% if user.role != 'tech' %}done{% else %}now{% endif %}">1 · Técnico faz a visita</li>
+    <li class="{% if user.role == 'office' %}now{% elif user.role == 'owner' %}done{% endif %}">2 · Escritório orça</li>
+    <li class="{% if page == 'quote' and quote.status == 'sent' %}now{% elif page == 'quote' and quote.status == 'approved' %}done{% endif %}">3 · Síndico aprova</li>
+    <li class="{% if page == 'quote' and quote.execution_order_id %}done{% elif user.role == 'owner' %}now{% endif %}">4 · Gestor gera a OS</li>
+  </ol>
   {% if page == 'visit' %}
     {% if mode == 'sign' %}Simule o recebimento com um nome e uma assinatura fictícios.
     {% elif mode == 'correct' %}Explique a correção antes de salvar uma nova versão.
     {% else %}Confirme o equipamento. Para simular um reparo, marque um item como “Não conforme” e descreva a falha. Responda aos demais, confirme a ausência de foto e escolha a situação final.{% endif %}</div>
   {% elif page == 'order_detail' and order.status == 'done' and user.role == 'tech' %}
     Baixe o relatório em PDF. Se registrou uma falha, continue no escritório para orçar o reparo.</div>
-    <form method="post" action="{% url 'demo' request.room.token %}">{% csrf_token %}<button class="btn" name="role" value="office">Ir para Escritório <i data-lucide="arrow-right"></i></button></form>
+    <form method="post" action="{% url 'demo' request.room.token %}">{% csrf_token %}<button class="btn primary next-step" name="role" value="office">Ir para Escritório <i data-lucide="arrow-right"></i></button></form>
   {% elif page == 'order_detail' %}
     A ordem de serviço (OS) reúne o equipamento, o responsável e o histórico do atendimento.</div>
   {% elif page == 'preventive_list' and user.role == 'tech' %}
@@ -25,13 +31,14 @@
   {% elif page == 'quote_new' %}
     Confira o item e preencha preço, mão de obra, prazo e condições. O sistema calcula o total e gera o PDF.</div>
   {% elif page == 'quote' %}
-    {% if quote.execution_order_id %}Reparo programado. Abra a OS de execução para acompanhar a próxima visita.
+    {% if quote.execution_order_id %}Ciclo completo: chamado → visita → proposta → aprovação do síndico → OS de execução. Abra a OS ou fale com o Rosano para adaptar à sua conservadora.
     {% elif quote.status == 'draft' %}Abra o PDF e clique em “Registrar envio” para simular a entrega ao cliente. Nenhum e-mail é enviado.
-    {% elif quote.status == 'sent' and user.role == 'office' %}Agora veja como a gestão registra a decisão do condomínio.
+    {% elif quote.status == 'sent' and user.role == 'office' %}Proposta enviada. Agora o próximo passo é do cliente: continue como Síndico e aprove pelo portal, como ele faria pelo link do WhatsApp.
     {% elif quote.status == 'sent' %}Simule a resposta do condomínio. Informe o motivo e escolha “Aprovar” para liberar a geração da ordem de serviço.
     {% elif quote.status == 'approved' %}Selecione um técnico e clique em “Gerar OS de execução” para programar o reparo.
     {% else %}Consulte o histórico da decisão na proposta.{% endif %}</div>
-    {% if quote.status == 'sent' and user.role == 'office' %}<form method="post" action="{% url 'demo' request.room.token %}">{% csrf_token %}<input type="hidden" name="quote" value="{{ quote.pk }}"><button class="btn" name="role" value="owner">Continuar como Gestor <i data-lucide="arrow-right"></i></button></form>{% endif %}
+    {% if quote.status == 'sent' and user.role == 'office' %}<form method="post" action="{% url 'demo' request.room.token %}">{% csrf_token %}<input type="hidden" name="quote" value="{{ quote.pk }}"><button class="btn primary next-step" name="role" value="sindico">Continuar como Síndico <i data-lucide="arrow-right"></i></button></form>{% endif %}
+    {% if quote.execution_order_id and cta %}<a class="btn whats next-step" target="_blank" rel="noopener" href="https://wa.me/{{ cta }}?text=Ol%C3%A1%20Rosano%2C%20testei%20a%20demo%20do%20V%C3%A9rtice%20Elevadores%20at%C3%A9%20a%20aprova%C3%A7%C3%A3o%20do%20reparo.%20Quero%20saber%20como%20fica%20para%20a%20minha%20conservadora.">Você viu o ciclo completo — falar com o Rosano</a>{% endif %}
   {% elif page == 'quotes' %}
     Abra uma proposta para conferir o orçamento e a decisão do cliente ou crie uma a partir de uma pendência.</div>
   {% elif page == 'preventive_list' %}

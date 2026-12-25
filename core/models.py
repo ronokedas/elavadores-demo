@@ -203,9 +203,11 @@ class Quote(Numbered):
     class Meta: unique_together=('company','number')
 
 class Document(Numbered):
-    kind=state(report='Relatório',quote='Proposta')
+    kind=state(report='Relatório',quote='Proposta',certificate='Certificado de cabine',plan='Plano da edificação')
     order=link(Order,True)
     quote=link(Quote,True)
+    building=link(Building,True)
+    lift=link(Lift,True)
     file=models.FileField(upload_to=file_path)
     author=link(User,True)
     class Meta:
@@ -238,3 +240,37 @@ class Presentation(Record):
     version=models.PositiveIntegerField(default=1)
     @property
     def live(self): return self.active and self.expires>timezone.now() and self.company.demo and self.company.active
+
+
+class ClientLink(Record):
+    """Link público e revogável do portal do síndico (demo: dados fictícios)."""
+    building=link(Building)
+    presentation=models.ForeignKey('Presentation',on_delete=models.SET_NULL,null=True,blank=True,related_name='+')
+    token=models.CharField(max_length=64,unique=True,default=secrets.token_urlsafe)
+    expires=models.DateTimeField()
+    @property
+    def live(self): return self.active and self.expires>timezone.now() and self.company.active
+
+class Charge(Record):
+    """Mensalidade demonstrativa: Pix/boleto apenas simulados, sem cobrança real."""
+    contract=link(Contract)
+    building=link(Building)
+    competence=models.DateField()
+    due=models.DateField()
+    amount=money()
+    method=state(pix='Pix (simulado)',boleto='Boleto (simulado)')
+    status=state(open='Em aberto',paid='Pago (simulado)',overdue='Vencido',canceled='Cancelado')
+    paid_at=models.DateTimeField(null=True,blank=True)
+    code=string(300)
+    reminder_stage=models.PositiveSmallIntegerField(default=0)
+    last_reminder=models.DateTimeField(null=True,blank=True)
+    class Meta:
+        constraints=[models.UniqueConstraint(fields=['contract','competence'],condition=Q(active=True),name='charge_competence')]
+
+class MessageLog(Record):
+    building=link(Building,True)
+    channel=string(32,default='whatsapp')
+    kind=string(64)
+    destination=string(32)
+    status=state(simulated='Simulada (teste)',sent='Enviada (teste)',failed='Falhou',blocked='Bloqueada')
+    detail=string(300)

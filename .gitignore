@@ -1,5 +1,6 @@
 .env
 .env.*
+!.env.example
 RETOMAR.txt
 docs/prova-backup-*.txt
 *.dat

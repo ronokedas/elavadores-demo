@@ -47,3 +47,19 @@ EMAIL_HOST_USER=os.getenv('SMTP_USER','')
 EMAIL_HOST_PASSWORD=os.getenv('SMTP_PASSWORD','')
 DEFAULT_FROM_EMAIL=os.getenv('FROM_EMAIL', EMAIL_HOST_USER)
 LOGIN_URL='/login/'
+# WhatsApp demonstrativo (whatsapp-webjs-api do portfólio). Envio real só com opt-in
+# explícito na tela e WHATSAPP_DEMO_REAL=1; caso contrário, apenas simula e registra.
+WHATSAPP_API_URL=os.getenv('WHATSAPP_API_URL','https://zap.4dtech.com.br/send-message')
+WHATSAPP_DEMO_REAL=os.getenv('WHATSAPP_DEMO_REAL')=='1'
+WHATSAPP_CTA_NUMBER=os.getenv('WHATSAPP_CTA_NUMBER','5591989340275')
+# Prefixo público opcional (ex.: /elevadores atrás do proxy da VPS).
+SCRIPT_PREFIX=os.getenv('SCRIPT_PREFIX','').rstrip('/')
+if SCRIPT_PREFIX:
+    FORCE_SCRIPT_NAME=SCRIPT_PREFIX
+    STATIC_URL=SCRIPT_PREFIX+'/static/'
+    LOGIN_URL=SCRIPT_PREFIX+'/login/'
+    SESSION_COOKIE_PATH=SCRIPT_PREFIX+'/'
+    CSRF_COOKIE_PATH=SCRIPT_PREFIX+'/'
+    SECURE_PROXY_SSL_HEADER=('HTTP_X_FORWARDED_PROTO','https')
+    USE_X_FORWARDED_HOST=True
+    CSRF_TRUSTED_ORIGINS=[x for x in os.getenv('CSRF_TRUSTED_ORIGINS','').split(',') if x]

@@ -17,6 +17,7 @@ urlpatterns = [
     path('', include('core.portfolio')),
     path('', include('core.operations')),
     path('', include('core.commercial')),
+    path('', include('core.extras')),
 ]
 
 if settings.EMAIL_HOST and not settings.LAN_ONLY:

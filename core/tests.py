@@ -41,7 +41,7 @@ class DemoTests(TestCase):
     def test_self_service_rooms_and_profile_switch(self):
         from django.test import Client
         url = reverse('intro')
-        self.assertContains(self.client.get(url), 'Começar pelo roteiro')
+        self.assertContains(self.client.get(url), 'Testar a demo agora')
         self.assertEqual(self.client.post(url, {'role':'host'}).status_code, 404)
         self.assertEqual(Presentation.objects.count(), 1)
         self.assertRedirects(self.client.post(url, {'role':'tech','tour':'1'}),
@@ -139,3 +139,94 @@ class DemoTests(TestCase):
         quote.refresh_from_db()
         self.assertEqual(quote.status, 'approved')
         self.assertEqual(quote.execution_order.kind, 'execution')
+
+
+class ExtrasDemoTests(TestCase):
+    """Portal do síndico, financeiro simulado, WhatsApp teste e PDFs PA."""
+
+    def setUp(self):
+        self.demo = Company.objects.create(name='Conservadora fictícia', demo=True)
+        seed(self.demo)
+        self.room = Presentation.objects.create(
+            company=self.demo, expires=timezone.now() + timedelta(hours=2))
+
+    def test_sindico_card_opens_portal_and_approves_quote(self):
+        from .models import Quote, Ticket
+        response = self.client.post(reverse('demo', args=[self.room.token]),
+                                    {'role': 'sindico'})
+        self.assertEqual(response.status_code, 302)
+        portal = self.client.get(response.url)
+        self.assertContains(portal, 'Portal do síndico')
+        self.assertContains(portal, 'Abrir chamado pelo QR Code')
+        # chamado pelo portal cai na operação
+        from .models import Building
+        building = Building.objects.filter(company=self.demo, active=True).first()
+        lift = building.lift_set.filter(active=True).first() if hasattr(building, 'lift_set') else None
+        from .models import Lift
+        lift = Lift.objects.filter(company=self.demo, building=building, active=True).first()
+        self.client.post(response.url, {'action': 'ticket', 'name': 'Maria Síndica',
+                                        'lift': lift.pk, 'priority': 'high',
+                                        'description': 'Porta travando (teste)'})
+        self.assertTrue(Ticket.objects.filter(
+            company=self.demo, origin='Portal do síndico (QR)').exists())
+        # aprovação da proposta enviada pelo portal do prédio certo
+        quote = Quote.objects.get(company=self.demo, status='sent')
+        self.client.post(reverse('demo', args=[self.room.token]),
+                         {'role': 'sindico', 'quote': quote.pk})
+        from .models import ClientLink
+        link = ClientLink.objects.filter(company=self.demo, building=quote.building,
+                                         active=True).latest('pk')
+        self.client.post(reverse('client_portal', args=[link.token]),
+                         {'action': 'approve', 'quote': quote.pk, 'name': 'Maria Síndica'})
+        quote.refresh_from_db()
+        self.assertEqual(quote.status, 'approved')
+        self.assertIn('portal', quote.reason)
+
+    def test_finance_simulated_flow_and_csv(self):
+        from .models import Charge
+        self.client.post(reverse('demo', args=[self.room.token]), {'role': 'owner'})
+        page = self.client.get(reverse('finance'))
+        self.assertContains(page, 'Financeiro simples')
+        self.assertContains(page, 'nenhum Pix/boleto real')
+        self.assertGreaterEqual(Charge.objects.filter(company=self.demo).count(), 10)
+        charge = Charge.objects.filter(company=self.demo, status__in=['open','overdue']).first()
+        self.client.post(reverse('finance'), {'action': 'remind', 'charge': charge.pk})
+        charge.refresh_from_db()
+        self.assertEqual(charge.reminder_stage, 1)
+        self.client.post(reverse('finance'), {'action': 'pay', 'charge': charge.pk})
+        charge.refresh_from_db()
+        self.assertEqual(charge.status, 'paid')
+        csv = self.client.get(reverse('finance_csv'))
+        self.assertEqual(csv.status_code, 200)
+        self.assertIn('condominio', csv.content.decode())
+
+    def test_whatsapp_test_mode_never_sends_without_optin(self):
+        from .extras import send_whatsapp
+        from .models import Building
+        building = Building.objects.filter(company=self.demo, active=True).first()
+        log = send_whatsapp(self.demo, building, '91 90000-0001', 'teste', 'oi')
+        self.assertEqual(log.status, 'simulated')
+        log = send_whatsapp(self.demo, building, '123', 'teste', 'oi', opt_in=True)
+        self.assertEqual(log.status, 'blocked')
+
+    def test_certificate_and_plan_pdfs(self):
+        from .models import Building, Order
+        self.client.post(reverse('demo', args=[self.room.token]), {'role': 'owner'})
+        order = Order.objects.filter(company=self.demo, status='done').first()
+        cert = self.client.get(reverse('certificate_pdf', args=[order.pk]))
+        self.assertEqual(cert.status_code, 200)
+        self.assertEqual(cert['Content-Type'], 'application/pdf')
+        building = Building.objects.filter(company=self.demo, active=True).first()
+        plan = self.client.get(reverse('plan_pdf', args=[building.pk]))
+        self.assertEqual(plan.status_code, 200)
+        self.assertEqual(plan['Content-Type'], 'application/pdf')
+
+    def test_welcome_shows_mockup_direction(self):
+        page = self.client.get(reverse('intro')) if False else None
+        from django.test import override_settings
+        with override_settings(LAN_ONLY=True, DEMO_ABERTA=True):
+            page = self.client.get(reverse('intro'))
+        self.assertContains(page, '20+ ANOS')
+        self.assertContains(page, 'síndico aprova')
+        self.assertContains(page, 'Falar com o Rosano')
+        self.assertContains(page, 'Síndico')

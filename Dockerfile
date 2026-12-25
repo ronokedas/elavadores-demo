@@ -1,9 +1,10 @@
 FROM node:22-alpine AS ui
+ARG STATIC_PREFIX=/static
 WORKDIR /ui
 COPY frontend/package*.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
-RUN ./node_modules/.bin/esbuild *.ts style.css --bundle --minify --format=esm --splitting --target=es2020 --outdir=/assets --public-path=/static --external:/static/* --external:inter.woff2 && cp node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2 /assets/inter.woff2
+RUN ./node_modules/.bin/esbuild *.ts style.css --bundle --minify --format=esm --splitting --target=es2020 --outdir=/assets --public-path=${STATIC_PREFIX} --external:/static/* --external:${STATIC_PREFIX}/* --external:3d/* --external:inter.woff2 && cp node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2 /assets/inter.woff2
 
 FROM python:3.12-slim AS base
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1

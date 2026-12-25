@@ -8,7 +8,7 @@
 .intro-nav strong svg { background:#072635; color:#6be5ce }
 .intro-nav nav { gap:24px; font-weight:650; font-size:.93rem }
 .intro-nav nav a { padding:8px 0 }
-.intro-hero { color:white; border-radius:25px; overflow:hidden; background:linear-gradient(100deg,#071b2a 5%,#092639 52%,#0b2d3a12 78%), url('/static/3d/vista.webp') right 46% / 49% auto no-repeat,#0c2531; box-shadow:0 10px 25px #0e233113 }
+.intro-hero { color:white; border-radius:25px; overflow:hidden; background:linear-gradient(100deg,#071b2a 5%,#092639 52%,#0b2d3a12 78%), url('3d/vista.webp') right 46% / 49% auto no-repeat,#0c2531; box-shadow:0 10px 25px #0e233113 }
 .intro-hero>div { padding:clamp(28px,3.2vw,48px) 4.5%; width:64% }
 .intro-hero strong { font-size:.72rem; letter-spacing:.125em; color:#98e9d8 }
 .intro-hero h1 { font-size:clamp(40px,4.65vw,65px); line-height:1.035; margin:16px 0; letter-spacing:-.055em }
@@ -21,12 +21,16 @@
 .role-heading { margin:30px 0 15px; flex-wrap:wrap }
 .role-heading h2 { font-size:1.45rem }
 .role-heading span,.intro footer { color:var(--muted); font-size:.86rem }
-.persona-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:17px }
+.persona-list { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:17px }
 .persona-list button { display:flex; flex-direction:column; align-items:flex-start; text-align:left; padding:clamp(20px,1.9vw,30px); background:white; border:1px solid #d6e1e4; border-radius:19px; transition:transform .2s,box-shadow .2s,border .2s }
 .persona-list button:hover { border-color:#137c73; transform:translateY(-3px); box-shadow:0 12px 26px #11304b12 }
 .persona-list span { font-size:.69rem; font-weight:750; letter-spacing:.1em; color:#426074; gap:12px }
 .persona-list button:nth-of-type(2) svg:first-child { background:#e8f0ff; color:#305fa2 }
 .persona-list button:nth-of-type(3) svg:first-child { background:#f3edff; color:#6a49a0 }
+.persona-list button:nth-of-type(4) svg:first-child { background:#fff0e0; color:#a45a12 }
+.intro-hero .selo { border:1px solid #2b7a6e; border-radius:999px; padding:.35rem .8rem; display:inline-block }
+.intro-hero .hero-badge { background:#ffffff14; border:1px solid #ffffff2e; border-radius:14px; padding:.6rem .9rem; max-width:300px; margin-top:20px }
+.intro-nav .btn.whats { background:#22c55e; color:#062b16; font-weight:750; border-radius:12px; padding:.55rem 1rem }
 .persona-list b { font-size:1.56rem; letter-spacing:-.04em; margin:12px 0 3px }
 .persona-list strong { font-weight:630; font-size:.94rem }
 .persona-list small { font-size:.92rem; color:var(--muted); margin:9px 0 22px }
@@ -50,6 +54,7 @@
 .tour strong { color:#00655d; margin-right:.55rem }
 .tour .btn,.tour form { flex:none }
 #pendencias { scroll-margin-top:80px }
+@media(max-width:1100px){ .persona-list { grid-template-columns:repeat(2,minmax(0,1fr)) } }
 @media(max-width:900px){
  .intro-hero { background-size:auto,auto 100%; background-position:center,right -80px center }
  .intro-hero>div { width:67% }
@@ -60,7 +65,7 @@
 @media(max-width:720px){
  .intro-nav { flex-wrap:wrap; padding:12px 0; gap:4px }
  .intro-nav nav { gap:20px; font-size:.9rem }
- .intro-hero { background:linear-gradient(90deg,#071c2cf7,#09263aeb 53%,#081f31a8),url('/static/3d/vista.webp') center right / cover }
+ .intro-hero { background:linear-gradient(90deg,#071c2cf7,#09263aeb 53%,#081f31a8),url('3d/vista.webp') center right / cover }
  .intro-hero>div { width:100%; padding:22px }
  .intro-hero p { font-size:.95rem }
  .intro-hero h1 { margin:12px 0 }

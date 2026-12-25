@@ -1,0 +1,30 @@
+# Override da VPS (demo pública isolada). Sem segredos: o .env fica só no servidor.
+# Uso: docker compose -f compose.yaml -f compose.vps.yaml up -d --build
+services:
+  app:
+    build:
+      args:
+        STATIC_PREFIX: /elevadores/static
+  sala:
+    environment:
+      POSTGRES_HOST: db
+      LAN_ONLY: '1'
+      DEMO_ABERTA: '1'
+      SCRIPT_PREFIX: /elevadores
+      HTTPS: '1'
+      ALLOWED_DOMAINS: www.4dtech.com.br,4dtech.com.br
+      CSRF_TRUSTED_ORIGINS: https://www.4dtech.com.br,https://4dtech.com.br
+      # WhatsApp demonstrativo: envio real só com opt-in explícito na tela.
+      WHATSAPP_DEMO_REAL: '1'
+      WHATSAPP_API_URL: https://zap.4dtech.com.br/send-message
+    ports: !override
+      - "127.0.0.1:8191:8001"
+    networks:
+      default: {}
+      caddy_net:
+        aliases:
+          - elevadores-sala
+networks:
+  caddy_net:
+    external: true
+    name: html-em-pdf_default

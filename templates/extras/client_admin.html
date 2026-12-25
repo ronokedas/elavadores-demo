@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Portal do síndico{% endblock %}
+{% block css %}<link rel="stylesheet" href="{% static 'extras.css' %}">{% endblock %}
+{% block content %}<div class="extras">
+<div class="page-head"><div><h1>Portal do síndico</h1>
+<span>QR Code para a cabine/portaria: chamado, acompanhamento, aprovação e PDFs — sem senha.</span></div></div>
+<p class="demo-tag"><b>Modo teste:</b> WhatsApp automático só simula e registra, exceto quando você
+marca o opt-in e informa um número (limite anti-spam ativo). Envio real nesta instância:
+<b>{% if real %}ligado com opt-in{% else %}desligado{% endif %}</b>.</p>
+<div class="cards">
+{% for row in rows %}<article class="card">
+  <h2>{{ row.building.name }}</h2>
+  <img class="qr" alt="QR Code do portal de {{ row.building.name }}" src="{{ row.qr }}">
+  <p><a href="{{ row.url }}" target="_blank" rel="noopener">Abrir portal como síndico</a><br>
+  <small>Link válido até {{ row.link.expires|date:"d/m/Y" }} · imprima o QR para a cabine.</small></p>
+  <input type="text" readonly value="{{ row.url }}" aria-label="Link do portal">
+  <form method="post" class="row">{% csrf_token %}
+    <input type="hidden" name="building" value="{{ row.building.pk }}">
+    <input type="tel" name="phone" placeholder="WhatsApp p/ teste (DDD + número)" aria-label="WhatsApp para teste">
+    <label><input type="checkbox" name="opt_in" value="1"> A pessoa autorizou receber (opt-in)</label>
+    <button class="btn primary" name="action" value="whatsapp">Enviar link por WhatsApp (teste)</button>
+    <button class="btn" name="action" value="revoke">Revogar e gerar novo link</button>
+  </form>
+  <p class="row"><a class="btn" href="{% url 'plan_pdf' row.building.pk %}">Plano da edificação (PDF)</a></p>
+</article>{% empty %}<p>Nenhum condomínio cadastrado.</p>{% endfor %}
+</div>
+<section class="card"><h2>Mensagens automáticas (modo teste)</h2>
+{% for log in logs %}<p>{{ log.created_at|date:"d/m H:i" }} · {{ log.kind }} ·
+  {{ log.building.name|default:"—" }} · {{ log.destination }} ·
+  <b>{{ log.get_status_display }}</b> <small>{{ log.detail }}</small></p>
+{% empty %}<p>Nenhuma mensagem registrada ainda. Abra um chamado pelo portal ou envie um link de teste.</p>{% endfor %}
+</section></div>{% endblock %}

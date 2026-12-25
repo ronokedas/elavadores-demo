@@ -1,0 +1,77 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portal do síndico · {{ building.name }}</title>
+<link rel="stylesheet" href="{% static 'style.css' %}">
+<link rel="stylesheet" href="{% static 'extras.css' %}">
+<script type="module" src="{% static 'app.js' %}"></script></head>
+<body><main class="portal">
+{% for message in messages %}<div class="notice {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
+<header class="portal-head">
+  <span class="selo">PORTAL DO SÍNDICO · DEMONSTRAÇÃO · DADOS FICTÍCIOS</span>
+  <h1>{{ building.name }}</h1>
+  <p>{{ building.address }}{% if building.district %} · {{ building.district }}{% endif %} · {{ building.city }}<br>
+  Conservadora: <b>{{ company.name }}</b></p>
+  <div class="row" style="display:flex;gap:.6rem;flex-wrap:wrap">
+    <a class="btn" href="{% url 'client_plan' link.token %}">Plano da edificação (PDF)</a>
+    {% if cta %}<a class="btn whats" target="_blank" rel="noopener" href="https://wa.me/{{ cta }}?text=Ol%C3%A1%20Rosano%2C%20vi%20a%20demo%20do%20V%C3%A9rtice%20Elevadores%20e%20quero%20saber%20mais.">Falar com o Rosano</a>{% endif %}
+    {% if back %}<form method="post" action="{{ back }}">{% csrf_token %}
+      <button class="btn primary next-step" name="role" value="owner">Continuar a demo como Gestor →</button></form>{% endif %}
+  </div>
+</header>
+
+<section class="card" id="chamado">
+  <h2>Abrir chamado pelo QR Code</h2>
+  <p>É assim que o síndico/zelador pede atendimento: sem ligar, sem papel, e o chamado cai direto na tela da conservadora.</p>
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="ticket">
+    <label>Seu nome <input name="name" required placeholder="Ex.: Maria (síndica)"></label>
+    <label>Elevador <select name="lift">{% for row in lifts %}<option value="{{ row.lift.pk }}">{{ row.lift.code }}</option>{% endfor %}</select></label>
+    <label>Prioridade <select name="priority"><option value="normal">Normal</option><option value="high">Alta</option><option value="emergency">Emergência (pessoa presa / parado)</option></select></label>
+    <label>O que aconteceu? <textarea name="description" required rows="3" placeholder="Ex.: porta travando no térreo"></textarea></label>
+    <button class="btn primary">Enviar chamado</button>
+  </form>
+</section>
+
+<section class="grid">
+{% for row in lifts %}<article class="card">
+  <h3>{{ row.lift.code }}</h3>
+  <p>{% if row.last %}Última visita: <b>{{ row.last.finished_at|date:"d/m/Y" }}</b> · {{ row.last.get_situation_display }}{% else %}Sem visita concluída ainda.{% endif %}<br>
+  {% if row.next %}Próxima preventiva: <b>{{ row.next.scheduled|date:"d/m/Y" }}</b>{% else %}Próxima preventiva a programar.{% endif %}</p>
+  {% if row.last %}<div class="row" style="display:flex;gap:.5rem;flex-wrap:wrap">
+    <a class="btn" href="{% url 'client_document' link.token row.last.pk %}">Relatório PDF</a>
+    <a class="btn" href="{% url 'client_certificate' link.token row.last.pk %}">Certificado da cabine</a></div>{% endif %}
+</article>{% endfor %}
+</section>
+
+<section class="card" id="propostas">
+  <h2>Propostas para aprovar</h2>
+  {% for quote in quotes %}
+    <p><b>Proposta {{ quote }}</b> · {{ quote.lift.code }} · <b>{{ quote.total_br }}</b> ·
+    validade {{ quote.valid_until|date:"d/m/Y" }} · {{ quote.get_status_display }}
+    {% if quote.reason %}<br><small>{{ quote.reason }}</small>{% endif %}</p>
+    {% if quote.status == 'sent' %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="quote" value="{{ quote.pk }}">
+      <label>Nome de quem decide <input name="name" required placeholder="Ex.: Maria, síndica"></label>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+        <button class="btn primary next-step" name="action" value="approve">Aprovar reparo</button>
+        <button class="btn" name="action" value="refuse">Recusar</button>
+      </div>
+    </form>{% endif %}
+  {% empty %}<p>Nenhuma proposta no momento.</p>{% endfor %}
+</section>
+
+<section class="card">
+  <h2>Chamados recentes</h2>
+  {% for ticket in tickets %}<p><b>#{{ ticket.pk }}</b> · {{ ticket.get_priority_display }} ·
+    {{ ticket.get_status_display }} · {{ ticket.description|truncatechars:90 }}
+    <small>({{ ticket.origin }})</small></p>
+  {% empty %}<p>Nenhum chamado registrado.</p>{% endfor %}
+  <h2>Relatórios das visitas</h2>
+  {% for order in reports %}<p>OS {{ order }} · {{ order.lift.code }} ·
+    {{ order.finished_at|date:"d/m/Y" }} ·
+    <a href="{% url 'client_document' link.token order.pk %}">baixar PDF</a> ·
+    <a href="{% url 'client_certificate' link.token order.pk %}">certificado</a></p>
+  {% empty %}<p>Nenhum relatório ainda.</p>{% endfor %}
+</section>
+<footer><small>Demonstração da 4D Tech - Sistemas · dados fictícios · link válido até {{ link.expires|date:"d/m/Y" }}</small></footer>
+</main></body></html>

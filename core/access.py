@@ -40,7 +40,7 @@ class AccessMiddleware:
 
     def process_view(self, request, view, args, kwargs):
         name = request.resolver_match.url_name
-        public = {'demo', 'health', 'intro'}
+        public = {'demo', 'health', 'intro', 'client_portal', 'client_document', 'client_certificate', 'client_plan'}
         if not settings.LAN_ONLY:
             public |= {'login', 'password_reset', 'password_reset_done', 'password_reset_confirm', 'password_reset_complete'}
         state = request.session.get('presentation')
@@ -71,4 +71,5 @@ class AccessMiddleware:
 
 
 def context(request):
-    return {'company': request.company, 'presenter': request.presenter, 'is_demo': request.is_demo}
+    return {'company': request.company, 'presenter': request.presenter, 'is_demo': request.is_demo,
+            'cta': settings.WHATSAPP_CTA_NUMBER}

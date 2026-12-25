@@ -5,6 +5,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Teste a manutenção de elevadores · 4D Tech Sistemas</title>
   <link rel="stylesheet" href="{% static 'style.css' %}">
+  <link rel="stylesheet" href="{% static 'extras.css' %}">
   <script type="module" src="{% static 'app.js' %}"></script>
 </head>
 <body class="intro">
@@ -13,18 +14,21 @@
   <nav aria-label="Aprenda a usar">
     <a href="{% static 'guia/manual.pdf' %}" target="_blank" rel="noopener"><i data-lucide="book-open"></i> Manual PDF</a>
     <a href="{% static 'guia/demonstracao.mp4' %}" id="watch"><i data-lucide="circle-play"></i> Ver vídeo</a>
+    {% if cta %}<a class="btn whats" target="_blank" rel="noopener" href="https://wa.me/{{ cta }}?text=Ol%C3%A1%20Rosano%2C%20quero%20conhecer%20o%20V%C3%A9rtice%20Elevadores.">Falar com o Rosano</a>{% endif %}
   </nav>
 </header>
 <main class="intro-main">
   <section class="intro-hero">
     <div>
-      <strong>DEMO INTERATIVA &nbsp; / &nbsp; MANUTENÇÃO DE ELEVADORES</strong>
-      <h1>Uma operação.<br><em>Três perfis.</em></h1>
-      <p>Acompanhe uma visita de manutenção até a aprovação do reparo. Você pode trocar de perfil e continuar no mesmo sistema, sem cadastro.</p>
+      <strong class="selo">● 20+ ANOS &nbsp;·&nbsp; IMPLANTAÇÃO PRESENCIAL EM BELÉM E ANANINDEUA &nbsp;·&nbsp; SOB MEDIDA</strong>
+      <h1>Do chamado ao relatório que o <em>síndico aprova.</em></h1>
+      <p>Preventiva, chamados e propostas sem papel — para a sua conservadora não perder contrato.
+      <b>Teste em 2 minutos, sem cadastro:</b> o roteiro guia você do técnico até a aprovação do reparo.</p>
       <form method="post">{% csrf_token %}<input type="hidden" name="tour" value="1">
-        <button class="btn primary" name="role" value="tech">Começar pelo roteiro <i data-lucide="arrow-right"></i></button>
-        <span>Comece como técnico</span>
+        <button class="btn primary next-step" name="role" value="tech">Testar a demo agora <i data-lucide="arrow-right"></i></button>
+        <span>Comece como técnico →</span>
       </form>
+      <p class="hero-badge">✓ <b>Relatório aprovado</b><br><small>Elevador 02 · condomínio fictício</small></p>
     </div>
   </section>
   <section aria-labelledby="roles">
@@ -48,6 +52,12 @@
       <small>Acompanhe atrasos e contratos, registre a decisão do cliente e gere a ordem de serviço do reparo.</small>
       <em>Explorar indicadores <i data-lucide="arrow-up-right"></i></em>
     </button>
+    <button name="role" value="sindico" aria-label="Síndico">
+      <span><i data-lucide="building-2"></i>04 &nbsp; CONDOMÍNIO</span>
+      <b>Síndico</b><strong>Representante do prédio</strong>
+      <small>Acompanhe o histórico do elevador, abra chamado pelo QR, aprove propostas e baixe o relatório e o certificado.</small>
+      <em>Ver como síndico <i data-lucide="arrow-up-right"></i></em>
+    </button>
     </form>
   </section>
   {% if invite %}
@@ -57,7 +67,7 @@
     <p>Quem entrar poderá alterar os mesmos dados até {{ session_room.expires|date:"H:i" }} (horário de Brasília). Use apenas dados fictícios.</p>
     <input aria-label="Link da sala" readonly value="{{ invite }}"><button type="button" class="btn" id="copy-invite">Copiar link da sala</button></div></div></details>
   {% endif %}
-  <footer>4D Tech Sistemas <span>{% if session_room %}Sala compartilhada até {{ session_room.expires|date:"H:i" }} (Brasília){% else %}Sala de teste por 2 horas · Compartilhe em “Trocar perfil”{% endif %}</span></footer>
+  <footer>4D Tech - Sistemas · dados fictícios <span>{% if session_room %}Sala compartilhada até {{ session_room.expires|date:"H:i" }} (Brasília){% else %}Sala de teste por 2 horas · Compartilhe em “Trocar perfil”{% endif %}</span></footer>
   {% if user.is_authenticated and not is_demo %}<p>Ao escolher um perfil, você sairá da sua conta local. Para mantê-la aberta, use uma janela anônima.</p>{% endif %}
 </main>
 <dialog id="film" aria-label="Demonstração em vídeo"><form method="dialog"><button>Fechar <i data-lucide="x"></i></button></form>

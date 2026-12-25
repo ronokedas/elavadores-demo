@@ -1,0 +1,46 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Financeiro (demo){% endblock %}
+{% block css %}<link rel="stylesheet" href="{% static 'extras.css' %}">{% endblock %}
+{% block content %}<div class="extras">
+<div class="page-head"><div><h1>Financeiro simples</h1>
+<span>Mensalidades dos contratos, Pix/boleto <b>simulados</b>, régua de cobrança e inadimplência.</span></div>
+<div class="row">
+  <form method="post">{% csrf_token %}<button class="btn primary next-step" name="action" value="generate">
+    Gerar mensalidades de {{ competence|date:"m/Y" }}</button></form>
+  <a class="btn" href="{% url 'finance_csv' %}">Exportar CSV (contador)</a>
+</div></div>
+<p class="demo-tag"><b>Demonstração:</b> nenhum Pix/boleto real é emitido e nenhuma cobrança é feita.
+Os códigos são fictícios, só para mostrar o fluxo.</p>
+<div class="cards">
+  <article class="card kpi"><span>A receber</span><b>{{ open_total }}</b></article>
+  <article class="card kpi"><span>Vencido</span><b>{{ overdue_total }}</b></article>
+  <article class="card kpi"><span>Recebido (simulado)</span><b>{{ paid_total }}</b></article>
+  <article class="card kpi"><span>Inadimplência</span><b>{{ default_rate }}%</b></article>
+</div>
+<nav class="row" aria-label="Filtro">
+  <a class="btn" href="{% url 'finance' %}">Todas</a>
+  <a class="btn" href="?status=open">Em aberto</a>
+  <a class="btn" href="?status=overdue">Vencidas</a>
+  <a class="btn" href="?status=paid">Pagas</a>
+</nav>
+<section class="card"><table>
+<thead><tr><th>Condomínio</th><th>Competência</th><th>Vencimento</th><th>Valor</th>
+<th>Método</th><th>Status</th><th>Régua</th><th>Ações</th></tr></thead>
+<tbody>
+{% for charge in charges %}<tr>
+  <td><b>{{ charge.building.name }}</b><br><small>{{ charge.code }}</small></td>
+  <td>{{ charge.competence|date:"m/Y" }}</td><td>{{ charge.due|date:"d/m/Y" }}</td>
+  <td>R$ {{ charge.amount }}</td><td>{{ charge.get_method_display }}</td>
+  <td>{{ charge.get_status_display }}{% if charge.paid_at %}<br><small>{{ charge.paid_at|date:"d/m/Y H:i" }}</small>{% endif %}</td>
+  <td>{% if charge.reminder_stage %}Etapa {{ charge.reminder_stage }}/3{% else %}—{% endif %}</td>
+  <td><form method="post" class="row">{% csrf_token %}
+    <input type="hidden" name="charge" value="{{ charge.pk }}">
+    {% if charge.status == 'open' or charge.status == 'overdue' %}
+    <button class="btn" name="action" value="remind">Cobrar no WhatsApp (teste)</button>
+    <button class="btn primary" name="action" value="pay">Registrar pagamento</button>
+    <button class="btn" name="action" value="cancel">Cancelar</button>{% endif %}
+  </form></td>
+</tr>{% empty %}<tr><td colspan="8">Nenhuma mensalidade ainda — clique em
+  <b>Gerar mensalidades</b> para criar a partir dos contratos.</td></tr>{% endfor %}
+</tbody></table></section>
+</div>{% endblock %}

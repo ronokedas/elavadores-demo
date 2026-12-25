@@ -8,6 +8,7 @@
   <title>{% block title %}Visão geral{% endblock %} · {{ company.name|default:"4D Tech Sistemas" }}</title>
   <link rel="preload" href="{% static 'inter.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'style.css' %}">
+  <link rel="stylesheet" href="{% static 'extras.css' %}">
   <script type="module" src="{% static 'app.js' %}"></script>
   {% block css %}{% endblock %}
 </head>
@@ -43,6 +44,8 @@
         <a href="{% url 'quotes' %}" {% if page == 'quotes' or page == 'quote' or page == 'quote_new' %}aria-current="page"{% endif %}><i data-lucide="file-pen-line"></i>Propostas</a>
         <a href="{% url 'contracts' %}" {% if page == 'contracts' %}aria-current="page"{% endif %}><i data-lucide="handshake"></i>Contratos</a>
         <a href="{% url 'alerts' %}" {% if page == 'alerts' %}aria-current="page"{% endif %}><i data-lucide="bell"></i>Alertas</a>
+        <a href="{% url 'client_admin' %}" {% if page == 'client_admin' %}aria-current="page"{% endif %}><i data-lucide="qr-code"></i>Portal do síndico</a>
+        <a href="{% url 'finance' %}" {% if page == 'finance' %}aria-current="page"{% endif %}><i data-lucide="wallet"></i>Financeiro</a>
       {% endif %}
     </nav>
     <nav aria-label="Administração">

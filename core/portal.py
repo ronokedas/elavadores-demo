@@ -94,7 +94,8 @@ def welcome(request, room=None):
         path = reverse('demo', args=[room.token])
         link = request.build_absolute_uri(path) if settings.LAN_ONLY else f'http://{settings.LAN_IP}:{settings.LAN_PORT}{path}'
     return render(request, 'welcome.html', {'demo_company': room.company if room else None,
-                  'session_room': room, 'invite': link, 'invite_qr': invitation_qr(link)})
+                  'session_room': room, 'invite': link, 'invite_qr': invitation_qr(link),
+                  'cta': settings.WHATSAPP_CTA_NUMBER})
 
 
 @never_cache
@@ -107,7 +108,7 @@ def intro(request):
         return demo(request, request.room.token)
     if request.method == 'GET':
         return welcome(request)
-    if request.POST.get('role') not in ('owner', 'office', 'tech'):
+    if request.POST.get('role') not in ('owner', 'office', 'tech', 'sindico'):
         raise Http404
     from .scenario import seed
     key = 'new-demo:' + request.META.get('REMOTE_ADDR', '')
@@ -129,6 +130,29 @@ def demo(request, token):
         return HttpResponse('O link da apresentação expirou.', status=410)
     if request.method == 'POST':
         role = request.POST.get('role')
+        if role == 'sindico':
+            from .extras import get_client_link
+            from .models import Building
+            quote_id = request.POST.get('quote', '')
+            building = None
+            if quote_id.isascii() and quote_id.isdigit() and len(quote_id) <= 18:
+                proposal = Quote.objects.filter(company=room.company, active=True, pk=quote_id).first()
+                building = proposal.building if proposal else None
+            building = building or Building.objects.filter(
+                company=room.company, active=True).order_by('pk').first()
+            if not building:
+                raise Http404
+            request.session.flush()
+            office = get_object_or_404(User, company=room.company, guest=True,
+                                       is_active=True, role='office')
+            request.session['presentation'] = {'id': room.pk, 'version': room.version,
+                                               'visitor': office.pk}
+            request.session.set_expiry(max(1, int((room.expires-timezone.now()).total_seconds())))
+            link = get_client_link(request, building)
+            if link.presentation_id != room.pk:
+                link.presentation = room
+                link.save(update_fields=['presentation'])
+            return redirect('client_portal', token=link.token)
         visitor = get_object_or_404(User, company=room.company, guest=True, is_active=True, role=role)
         request.session.flush()
         request.session['presentation'] = {'id': room.pk, 'version': room.version, 'visitor': visitor.pk}
