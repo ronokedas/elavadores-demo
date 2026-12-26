@@ -5,7 +5,7 @@ from django.urls import include, path
 from core import portal
 
 urlpatterns = [
-    path('', portal.dashboard, name='dashboard'),
+    path('', portal.landing, name='dashboard'),
     path('saude/', portal.health, name='health'),
     path('login/', portal.login_view, name='login'),
     path('sair/', portal.logout_view, name='logout'),

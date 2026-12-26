@@ -63,8 +63,8 @@ class AccessMiddleware:
         if name in public:
             return None
         if request.company is None:
-            if settings.LAN_ONLY and settings.DEMO_ABERTA and name == 'dashboard':
-                return redirect('intro')
+            if name == 'dashboard':
+                return None  # landing comercial publica; logado cai no dashboard
             return HttpResponseNotFound('Apresentação indisponível.') if settings.LAN_ONLY else redirect('login')
         if request.is_demo and name in {'presenter', 'login', 'team_new', 'team_user', 'import_csv', 'export_csv'}:
             raise PermissionDenied

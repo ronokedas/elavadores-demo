@@ -88,6 +88,12 @@ def invitation_qr(url):
     return 'data:image/png;base64,' + b64encode(png.getvalue()).decode('ascii')
 
 
+def landing(request):
+    if request.company is not None or request.is_demo:
+        return dashboard(request)
+    return render(request, 'landing.html', {'cta': settings.WHATSAPP_CTA_NUMBER})
+
+
 def welcome(request, room=None):
     link = ''
     if room and request.is_demo and request.room.pk == room.pk:
